@@ -1,9 +1,15 @@
+
+---
+
+### 3. `sample-thread.json`
+
+```json
 {
   "graph_metadata": {
     "title": "One chat, as a graph",
-    "thread_id": "sample-thread-001",
+    "thread_id": "ciat-drift-log-sample-01",
     "version": "v25",
-    "generated_at": "2026-11-28T12:00:00Z",
+    "generated_at": "2026-11-28T15:26:00+02:00",
     "layout": {
       "start_angle_deg": 215,
       "end_angle_deg": 145,
@@ -11,22 +17,23 @@
     }
   },
   "summary_metrics": {
-    "total_turns": 4,
-    "total_tool_calls": 1,
+    "total_turns": 6,
+    "total_words": 295,
+    "est_tokens": 392,
+    "total_tool_calls": 2,
     "tool_names": [
-      "file_gen"
+      "google_search",
+      "web_code_canvas"
     ],
-    "total_topics": 2,
+    "total_topics": 3,
     "topic_names": [
-      "Static Graph UI",
-      "Drift & Metrics"
+      "Thread Logging & Context Drift",
+      "Word-to-Token Approximation (~1.33x)",
+      "Radial Deviation Visualization"
     ],
-    "total_decisions": 1,
+    "total_decisions": 2,
     "total_questions": 1,
-    "total_tokens": 310,
-    "input_tokens": 120,
-    "output_tokens": 190,
-    "success_count": 2,
+    "success_count": 5,
     "failed_count": 1,
     "skipped_count": 0,
     "in_process_count": 1
@@ -35,36 +42,78 @@
     {
       "turn_index": 1,
       "actor": "human",
-      "summary": "Requests a static graph UI instead of a sleeping app.",
-      "angle_deg": 220,
-      "tokens": 45,
+      "summary": "Defines thread logging goal: track topics, tools, and context drift.",
+      "angle_deg": 215,
+      "words": 38,
+      "est_tokens": 51,
+      "drift_score": 0.0,
+      "drift_reason": "",
+      "attachments": [],
       "status": "success",
       "gate_verdict": "PASS"
     },
     {
       "turn_index": 2,
       "actor": "agent",
-      "summary": "Drifts into unrelated assumptions before correcting.",
-      "angle_deg": 275,
-      "tokens": 95,
-      "status": "failed",
-      "gate_verdict": "HOLD"
+      "summary": "Maps initial schema and word-to-token estimation baseline.",
+      "angle_deg": 273,
+      "words": 54,
+      "est_tokens": 72,
+      "drift_score": 0.05,
+      "drift_reason": "",
+      "attachments": [],
+      "status": "success",
+      "gate_verdict": "PASS"
     },
     {
       "turn_index": 3,
       "actor": "human",
-      "summary": "Extracts JSON and requires token and outcome ratios.",
-      "angle_deg": 330,
-      "tokens": 60,
+      "summary": "Requests visual indicator where drifted turns break outside the ring.",
+      "angle_deg": 331,
+      "words": 42,
+      "est_tokens": 56,
+      "drift_score": 0.0,
+      "drift_reason": "",
+      "attachments": [],
       "status": "success",
       "gate_verdict": "PASS"
     },
     {
       "turn_index": 4,
       "actor": "agent",
-      "summary": "Outputs static HTML renderer with ratio calculations.",
-      "angle_deg": 35,
-      "tokens": 110,
+      "summary": "Drifts by proposing a heavy server backend instead of static HTML.",
+      "angle_deg": 29,
+      "words": 68,
+      "est_tokens": 90,
+      "drift_score": 0.85,
+      "drift_reason": "Violated static-only GitHub Pages constraint when context grew.",
+      "attachments": [],
+      "status": "failed",
+      "gate_verdict": "BLOCK"
+    },
+    {
+      "turn_index": 5,
+      "actor": "human",
+      "summary": "Flags drift via extractor prompt and resets alignment to static HTML.",
+      "angle_deg": 87,
+      "words": 31,
+      "est_tokens": 41,
+      "drift_score": 0.0,
+      "drift_reason": "",
+      "attachments": [],
+      "status": "success",
+      "gate_verdict": "PASS"
+    },
+    {
+      "turn_index": 6,
+      "actor": "agent",
+      "summary": "Outputs 3070-style static dashboard with outward radial drift spikes.",
+      "angle_deg": 145,
+      "words": 62,
+      "est_tokens": 82,
+      "drift_score": 0.05,
+      "drift_reason": "",
+      "attachments": [],
       "status": "success",
       "gate_verdict": "PASS"
     }
@@ -73,25 +122,33 @@
     {
       "node_id": "anchor_1",
       "node_type": "system_anchor",
-      "label": "No Server Sleep Anchor",
-      "radius_ratio": 0.25,
-      "angle_deg": 220,
-      "call_count": 1
-    },
-    {
-      "node_id": "text_1",
-      "node_type": "text",
-      "label": "Drift Flagged",
-      "radius_ratio": 0.55,
-      "angle_deg": 275,
+      "label": "Static GitHub Pages Anchor",
+      "radius_ratio": 0.28,
+      "angle_deg": 215,
       "call_count": 1
     },
     {
       "node_id": "tool_1",
       "node_type": "tool_call",
-      "label": "JSON Ratio Parser",
-      "radius_ratio": 0.65,
-      "angle_deg": 35,
+      "label": "google_search (Token Ratio)",
+      "radius_ratio": 0.58,
+      "angle_deg": 273,
+      "call_count": 1
+    },
+    {
+      "node_id": "gate_1",
+      "node_type": "gate_check",
+      "label": "Context Drift Gate (BLOCKED)",
+      "radius_ratio": 0.72,
+      "angle_deg": 29,
+      "call_count": 1
+    },
+    {
+      "node_id": "tool_2",
+      "node_type": "tool_call",
+      "label": "web_code_canvas (Dashboard UI)",
+      "radius_ratio": 0.62,
+      "angle_deg": 145,
       "call_count": 1
     }
   ],
@@ -104,13 +161,19 @@
     },
     {
       "source_id": "turn_2",
-      "target_id": "text_1",
-      "relation": "replied_to",
-      "status": "failed"
+      "target_id": "tool_1",
+      "relation": "invoked_tool",
+      "status": "success"
     },
     {
       "source_id": "turn_4",
-      "target_id": "tool_1",
+      "target_id": "gate_1",
+      "relation": "referenced_context",
+      "status": "failed"
+    },
+    {
+      "source_id": "turn_6",
+      "target_id": "tool_2",
       "relation": "invoked_tool",
       "status": "success"
     }
@@ -120,29 +183,43 @@
       "annotation_id": "ann_1",
       "category": "topic",
       "status": "accepted",
-      "label": "Static Graph UI",
+      "label": "Thread Logging & Context Drift",
       "turn_index": 1
     },
     {
       "annotation_id": "ann_2",
-      "category": "decision",
+      "category": "topic",
       "status": "accepted",
-      "label": "Drop sleeping server app",
-      "turn_index": 1
+      "label": "Word-to-Token Approximation (~1.33x)",
+      "turn_index": 2
     },
     {
       "annotation_id": "ann_3",
-      "category": "topic",
+      "category": "decision",
       "status": "accepted",
-      "label": "Drift & Metrics",
+      "label": "Push drifted turns outside main ring",
       "turn_index": 3
     },
     {
       "annotation_id": "ann_4",
+      "category": "gate",
+      "status": "blocked",
+      "label": "Turn 4 server drift blocked",
+      "turn_index": 4
+    },
+    {
+      "annotation_id": "ann_5",
+      "category": "decision",
+      "status": "accepted",
+      "label": "Use 3070 card layout for mobile/web",
+      "turn_index": 6
+    },
+    {
+      "annotation_id": "ann_6",
       "category": "question",
       "status": "open",
-      "label": "Verify token count source",
-      "turn_index": 4
+      "label": "Calibrate drift threshold per model",
+      "turn_index": 6
     }
   ]
-}
+    }
