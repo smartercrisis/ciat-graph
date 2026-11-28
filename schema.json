@@ -1,20 +1,63 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/USER/ciat-graph/schema.json",
-  "title": "CIAT Graph Thread Log",
-  "description": "Machine-readable log of an LLM conversation, produced by the intake prompt and rendered by ciat-graph.",
+  "title": "ConversationObservabilityGraph",
   "type": "object",
-  "required": ["meta", "turns"],
+  "required": [
+    "graph_metadata",
+    "summary_metrics",
+    "turns",
+    "inner_nodes",
+    "chords",
+    "outer_annotations"
+  ],
+  "additionalProperties": false,
   "properties": {
-    "meta": {
+    "graph_metadata": {
       "type": "object",
-      "required": ["title"],
+      "required": ["title", "thread_id", "version", "layout"],
+      "additionalProperties": false,
       "properties": {
-        "title":        { "type": "string", "maxLength": 80 },
-        "goal":         { "type": "string" },
-        "generated_at": { "type": "string", "format": "date-time" },
-        "thread_id":    { "type": "string" },
-        "version":      { "type": "string" }
+        "title": { "type": "string" },
+        "thread_id": { "type": "string" },
+        "version": { "type": "string" },
+        "generated_at": { "type": "string" },
+        "layout": {
+          "type": "object",
+          "required": ["start_angle_deg", "end_angle_deg", "theme"],
+          "additionalProperties": false,
+          "properties": {
+            "start_angle_deg": { "type": "number" },
+            "end_angle_deg": { "type": "number" },
+            "theme": { "type": "string", "enum": ["dark_observability", "ciat_carbon"] }
+          }
+        }
+      }
+    },
+    "summary_metrics": {
+      "type": "object",
+      "required": [
+        "total_turns",
+        "total_tool_calls",
+        "total_topics",
+        "total_decisions",
+        "total_questions"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "total_turns": { "type": "integer", "minimum": 0 },
+        "total_tool_calls": { "type": "integer", "minimum": 0 },
+        "tool_names": { "type": "array", "items": { "type": "string" } },
+        "total_topics": { "type": "integer", "minimum": 0 },
+        "topic_names": { "type": "array", "items": { "type": "string" } },
+        "total_decisions": { "type": "integer", "minimum": 0 },
+        "total_questions": { "type": "integer", "minimum": 0 },
+        "total_tokens": { "type": "integer", "minimum": 0 },
+        "input_tokens": { "type": "integer", "minimum": 0 },
+        "output_tokens": { "type": "integer", "minimum": 0 },
+        "success_count": { "type": "integer", "minimum": 0 },
+        "failed_count": { "type": "integer", "minimum": 0 },
+        "skipped_count": { "type": "integer", "minimum": 0 },
+        "in_process_count": { "type": "integer", "minimum": 0 }
       }
     },
     "turns": {
@@ -22,26 +65,36 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["i", "actor", "summary"],
+        "required": ["turn_index", "actor", "summary", "angle_deg"],
+        "additionalProperties": true,
         "properties": {
-          "i":       { "type": "integer", "minimum": 1 },
-          "actor":   { "enum": ["human", "agent"] },
-          "summary": { "type": "string", "maxLength": 200 },
-          "status":  { "enum": ["approved", "in_progress", "skipped", "blocked"] }
+          "turn_index": { "type": "integer", "minimum": 1 },
+          "actor": { "type": "string", "enum": ["human", "agent", "system"] },
+          "summary": { "type": "string", "maxLength": 140 },
+          "angle_deg": { "type": "number", "minimum": 0, "maximum": 360 },
+          "attachments": { "type": "array", "items": { "type": "string" } },
+          "tokens": { "type": "integer", "minimum": 0 },
+          "status": { "type": "string", "enum": ["success", "failed", "skipped", "in_process"] },
+          "gate_verdict": { "type": "string", "enum": ["PASS", "HOLD", "BLOCK", "NONE"] }
         }
       }
     },
-    "nodes": {
+    "inner_nodes": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "type", "label"],
+        "required": ["node_id", "node_type", "label", "radius_ratio", "angle_deg"],
+        "additionalProperties": true,
         "properties": {
-          "id":     { "type": "string" },
-          "type":   { "enum": ["topic", "decision", "question", "artifact", "tool", "gate"] },
-          "label":  { "type": "string", "maxLength": 60 },
-          "turn":   { "type": "integer", "minimum": 1 },
-          "status": { "enum": ["approved", "in_progress", "skipped", "blocked"] }
+          "node_id": { "type": "string" },
+          "node_type": {
+            "type": "string",
+            "enum": ["tool_call", "image_gen", "text", "file", "system_anchor", "gate_check"]
+          },
+          "label": { "type": "string" },
+          "radius_ratio": { "type": "number", "minimum": 0, "maximum": 0.9 },
+          "angle_deg": { "type": "number", "minimum": 0, "maximum": 360 },
+          "call_count": { "type": "integer", "minimum": 1 }
         }
       }
     },
@@ -49,26 +102,35 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["from", "to"],
+        "required": ["source_id", "target_id", "relation"],
+        "additionalProperties": true,
         "properties": {
-          "from":     { "type": "string" },
-          "to":       { "type": "string" },
-          "relation": { "enum": ["replied_to", "invoked_tool", "generated_asset", "referenced_context"] }
+          "source_id": { "type": "string" },
+          "target_id": { "type": "string" },
+          "relation": {
+            "type": "string",
+            "enum": ["invoked_tool", "generated_asset", "edited_asset", "referenced_context", "replied_to"]
+          },
+          "status": { "type": "string", "enum": ["success", "failed", "skipped"] }
         }
       }
     },
-    "annotations": {
+    "outer_annotations": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "kind", "label", "turn"],
+        "required": ["annotation_id", "category", "label", "turn_index"],
+        "additionalProperties": true,
         "properties": {
-          "id":       { "type": "string" },
-          "kind":     { "enum": ["topic", "decision", "question", "gate"] },
-          "label":    { "type": "string", "maxLength": 100 },
-          "turn":     { "type": "integer", "minimum": 1 },
-          "end_turn": { "type": "integer", "minimum": 1 },
-          "status":   { "enum": ["approved", "in_progress", "skipped", "blocked"] }
+          "annotation_id": { "type": "string" },
+          "category": { "type": "string", "enum": ["topic", "decision", "gate", "question"] },
+          "status": {
+            "type": "string",
+            "enum": ["accepted", "accepted_by_default", "rejected", "deferred", "open", "reduced", "blocked", "passed"]
+          },
+          "label": { "type": "string", "maxLength": 80 },
+          "turn_index": { "type": "integer", "minimum": 1 },
+          "span_end_turn_index": { "type": "integer", "minimum": 1 }
         }
       }
     }
