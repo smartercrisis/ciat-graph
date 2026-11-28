@@ -1,62 +1,148 @@
 {
-  "meta": {
-    "title": "Pi sensor dashboard debug",
-    "goal": "Get a home temperature/humidity dashboard running on a Raspberry Pi without external cloud services.",
-    "generated_at": "2026-11-28T09:00:00+02:00"
+  "graph_metadata": {
+    "title": "One chat, as a graph",
+    "thread_id": "sample-thread-001",
+    "version": "v25",
+    "generated_at": "2026-11-28T12:00:00Z",
+    "layout": {
+      "start_angle_deg": 215,
+      "end_angle_deg": 145,
+      "theme": "ciat_carbon"
+    }
+  },
+  "summary_metrics": {
+    "total_turns": 4,
+    "total_tool_calls": 1,
+    "tool_names": [
+      "file_gen"
+    ],
+    "total_topics": 2,
+    "topic_names": [
+      "Static Graph UI",
+      "Drift & Metrics"
+    ],
+    "total_decisions": 1,
+    "total_questions": 1,
+    "total_tokens": 310,
+    "input_tokens": 120,
+    "output_tokens": 190,
+    "success_count": 2,
+    "failed_count": 1,
+    "skipped_count": 0,
+    "in_process_count": 1
   },
   "turns": [
-    { "i": 1,  "actor": "human", "summary": "Dashboard readings stale since yesterday; suspects the Pi's clock or NTP.", "status": "in_progress" },
-    { "i": 2,  "actor": "agent", "summary": "Suggests timedatectl and checking NTP sync; provides commands.", "status": "in_progress" },
-    { "i": 3,  "actor": "human", "summary": "System time and NTP are correct; readings still stale.", "status": "in_progress" },
-    { "i": 4,  "actor": "agent", "summary": "Proposes a full reboot first; user defers to check the app layer.", "status": "skipped" },
-    { "i": 5,  "actor": "human", "summary": "Asks how to rule out the Flask caching layer.", "status": "in_progress" },
-    { "i": 6,  "actor": "agent", "summary": "Shows how to disable Flask-Caching and restart the service.", "status": "in_progress" },
-    { "i": 7,  "actor": "human", "summary": "Applied the fix; readings still stale after restart.", "status": "blocked" },
-    { "i": 8,  "actor": "agent", "summary": "Asks for sensor read logs and systemctl status output.", "status": "in_progress" },
-    { "i": 9,  "actor": "human", "summary": "Pastes logs showing sensor read exceptions every 30 seconds.", "status": "in_progress" },
-    { "i": 10, "actor": "agent", "summary": "Identifies I2C bus contention from a second service.", "status": "approved" },
-    { "i": 11, "actor": "human", "summary": "Stops the second service; readings now update correctly.", "status": "approved" },
-    { "i": 12, "actor": "human", "summary": "Asks whether the second service can be kept running with a lock.", "status": "in_progress" },
-    { "i": 13, "actor": "agent", "summary": "Explains I2C mutex options and proposes a scheduling offset.", "status": "in_progress" },
-    { "i": 14, "actor": "human", "summary": "Asks about tradeoffs of offset vs mutex for future maintenance.", "status": "in_progress" },
-    { "i": 15, "actor": "agent", "summary": "Recommends a 5s scheduling offset; simpler than a mutex.", "status": "approved" },
-    { "i": 16, "actor": "human", "summary": "Accepts the offset; will monitor for one week.", "status": "approved" }
+    {
+      "turn_index": 1,
+      "actor": "human",
+      "summary": "Requests a static graph UI instead of a sleeping app.",
+      "angle_deg": 220,
+      "tokens": 45,
+      "status": "success",
+      "gate_verdict": "PASS"
+    },
+    {
+      "turn_index": 2,
+      "actor": "agent",
+      "summary": "Drifts into unrelated assumptions before correcting.",
+      "angle_deg": 275,
+      "tokens": 95,
+      "status": "failed",
+      "gate_verdict": "HOLD"
+    },
+    {
+      "turn_index": 3,
+      "actor": "human",
+      "summary": "Extracts JSON and requires token and outcome ratios.",
+      "angle_deg": 330,
+      "tokens": 60,
+      "status": "success",
+      "gate_verdict": "PASS"
+    },
+    {
+      "turn_index": 4,
+      "actor": "agent",
+      "summary": "Outputs static HTML renderer with ratio calculations.",
+      "angle_deg": 35,
+      "tokens": 110,
+      "status": "success",
+      "gate_verdict": "PASS"
+    }
   ],
-  "nodes": [
-    { "id": "ntp",      "type": "topic",    "label": "NTP / system clock",   "turn": 2,  "status": "in_progress" },
-    { "id": "cache",    "type": "topic",    "label": "Flask-Caching layer",  "turn": 6,  "status": "blocked" },
-    { "id": "restart",  "type": "tool",     "label": "systemctl restart",    "turn": 6,  "status": "approved" },
-    { "id": "logs",     "type": "artifact", "label": "sensor read logs",     "turn": 9,  "status": "in_progress" },
-    { "id": "i2c",      "type": "topic",    "label": "I2C bus contention",   "turn": 10, "status": "approved" },
-    { "id": "service2", "type": "topic",    "label": "Second sensor service","turn": 11, "status": "approved" },
-    { "id": "mutex",    "type": "topic",    "label": "I2C mutex option",     "turn": 13, "status": "in_progress" },
-    { "id": "offset",   "type": "topic",    "label": "5s scheduling offset", "turn": 15, "status": "approved" }
+  "inner_nodes": [
+    {
+      "node_id": "anchor_1",
+      "node_type": "system_anchor",
+      "label": "No Server Sleep Anchor",
+      "radius_ratio": 0.25,
+      "angle_deg": 220,
+      "call_count": 1
+    },
+    {
+      "node_id": "text_1",
+      "node_type": "text",
+      "label": "Drift Flagged",
+      "radius_ratio": 0.55,
+      "angle_deg": 275,
+      "call_count": 1
+    },
+    {
+      "node_id": "tool_1",
+      "node_type": "tool_call",
+      "label": "JSON Ratio Parser",
+      "radius_ratio": 0.65,
+      "angle_deg": 35,
+      "call_count": 1
+    }
   ],
   "chords": [
-    { "from": "turn_2",  "to": "ntp",      "relation": "replied_to" },
-    { "from": "turn_6",  "to": "cache",    "relation": "replied_to" },
-    { "from": "turn_6",  "to": "restart",  "relation": "invoked_tool" },
-    { "from": "turn_9",  "to": "logs",     "relation": "generated_asset" },
-    { "from": "turn_10", "to": "i2c",      "relation": "replied_to" },
-    { "from": "turn_11", "to": "service2", "relation": "replied_to" },
-    { "from": "turn_13", "to": "mutex",    "relation": "replied_to" },
-    { "from": "turn_15", "to": "offset",   "relation": "replied_to" }
-  ],
-  "annotations": [
-    { "id": "a1", "kind": "topic",    "label": "System clock & NTP check",              "turn": 1,  "end_turn": 3,  "status": "approved" },
-    { "id": "a2", "kind": "topic",    "label": "App-layer caching",                     "turn": 4,  "end_turn": 7,  "status": "blocked" },
-    { "id": "a3", "kind": "topic",    "label": "I2C bus contention",                    "turn": 8,  "end_turn": 11, "status": "approved" },
-    { "id": "a4", "kind": "topic",    "label": "Concurrent service scheduling",         "turn": 12, "end_turn": 16, "status": "approved" },
-    { "id": "d1", "kind": "decision", "label": "Defer reboot; investigate app layer",    "turn": 4,  "status": "skipped" },
-    { "id": "q1", "kind": "question", "label": "Where is the staleness introduced?",     "turn": 3,  "status": "in_progress" },
-    { "id": "d2", "kind": "decision", "label": "Disable Flask-Caching and restart",      "turn": 6,  "status": "approved" },
-    { "id": "g1", "kind": "gate",     "label": "Caching fix applied; still stale",       "turn": 7,  "status": "blocked" },
-    { "id": "q2", "kind": "question", "label": "What do the sensor read logs show?",     "turn": 8,  "status": "in_progress" },
-    { "id": "d3", "kind": "decision", "label": "Attribute root cause to I2C contention", "turn": 10, "status": "approved" },
-    { "id": "d4", "kind": "decision", "label": "Stop the second service",                "turn": 11, "status": "approved" },
-    { "id": "q3", "kind": "question", "label": "Can the second service keep running?",   "turn": 12, "status": "in_progress" },
-    { "id": "q4", "kind": "question", "label": "Offset or mutex long-term?",             "turn": 14, "status": "in_progress" },
-    { "id": "d5", "kind": "decision", "label": "Use 5s offset instead of a mutex",       "turn": 15, "status": "approved" },
-    { "id": "d6", "kind": "decision", "label": "Adopt offset; monitor for one week",     "turn": 16, "status": "approved" }
-  ]
+    {
+      "source_id": "turn_1",
+      "target_id": "anchor_1",
+      "relation": "referenced_context",
+      "status": "success"
+    },
+    {
+      "source_id": "turn_2",
+      "target_id": "text_1",
+      "relation": "replied_to",
+      "status": "failed"
+    },
+    {
+      "source_id": "turn_4",
+      "target_id": "tool_1",
+      "relation": "invoked_tool",
+      "status": "success"
     }
+  ],
+  "outer_annotations": [
+    {
+      "annotation_id": "ann_1",
+      "category": "topic",
+      "status": "accepted",
+      "label": "Static Graph UI",
+      "turn_index": 1
+    },
+    {
+      "annotation_id": "ann_2",
+      "category": "decision",
+      "status": "accepted",
+      "label": "Drop sleeping server app",
+      "turn_index": 1
+    },
+    {
+      "annotation_id": "ann_3",
+      "category": "topic",
+      "status": "accepted",
+      "label": "Drift & Metrics",
+      "turn_index": 3
+    },
+    {
+      "annotation_id": "ann_4",
+      "category": "question",
+      "status": "open",
+      "label": "Verify token count source",
+      "turn_index": 4
+    }
+  ]
+}
