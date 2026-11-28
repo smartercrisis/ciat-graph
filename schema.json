@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$schema": "[https://json-schema.org/draft/2020-12/schema](https://json-schema.org/draft/2020-12/schema)",
   "title": "ConversationObservabilityGraph",
   "type": "object",
   "required": [
@@ -45,15 +45,14 @@
       "additionalProperties": true,
       "properties": {
         "total_turns": { "type": "integer", "minimum": 0 },
+        "total_words": { "type": "integer", "minimum": 0 },
+        "est_tokens": { "type": "integer", "minimum": 0 },
         "total_tool_calls": { "type": "integer", "minimum": 0 },
         "tool_names": { "type": "array", "items": { "type": "string" } },
         "total_topics": { "type": "integer", "minimum": 0 },
         "topic_names": { "type": "array", "items": { "type": "string" } },
         "total_decisions": { "type": "integer", "minimum": 0 },
         "total_questions": { "type": "integer", "minimum": 0 },
-        "total_tokens": { "type": "integer", "minimum": 0 },
-        "input_tokens": { "type": "integer", "minimum": 0 },
-        "output_tokens": { "type": "integer", "minimum": 0 },
         "success_count": { "type": "integer", "minimum": 0 },
         "failed_count": { "type": "integer", "minimum": 0 },
         "skipped_count": { "type": "integer", "minimum": 0 },
@@ -72,8 +71,11 @@
           "actor": { "type": "string", "enum": ["human", "agent", "system"] },
           "summary": { "type": "string", "maxLength": 140 },
           "angle_deg": { "type": "number", "minimum": 0, "maximum": 360 },
+          "words": { "type": "integer", "minimum": 0 },
+          "est_tokens": { "type": "integer", "minimum": 0 },
+          "drift_score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "drift_reason": { "type": "string" },
           "attachments": { "type": "array", "items": { "type": "string" } },
-          "tokens": { "type": "integer", "minimum": 0 },
           "status": { "type": "string", "enum": ["success", "failed", "skipped", "in_process"] },
           "gate_verdict": { "type": "string", "enum": ["PASS", "HOLD", "BLOCK", "NONE"] }
         }
