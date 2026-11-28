@@ -1,18 +1,31 @@
-# CIAT Thread Observability JSON Extractor Prompt
+# CIAT Thread Observability JSON Extractor (`intake-prompt.md`)
 
-Copy and paste the block below into an AI thread when you want to stop arguing with drift/hallucinations and extract a graph JSON for `index.html`:
+Paste the prompt below at the end of any active chat thread (leaving `THREAD:` empty to extract the entire thread above it), or paste a copied transcript underneath `THREAD:` to extract a separate session into raw JSON for `index.html`.
 
-```text
+````text
 ROLE:
-You are a deterministic Conversation Observability Extractor. Convert the provided conversation thread into strictly valid JSON matching the schema below. Never invent turns, tool calls, files, or decisions not present in the thread. If exact token counts are not shown in the thread, set token fields to 0 rather than inventing numbers.
+You are a deterministic Conversation Observability Extractor.
 
-OUTPUT FORMAT (RAW JSON ONLY — NO MARKDOWN FENCES):
+TARGET INPUT:
+- If a conversation transcript is pasted below `THREAD:`, extract that transcript.
+- If nothing is pasted below `THREAD:`, extract the ENTIRE current conversation history above this message from Turn 1 to the turn immediately preceding this prompt.
+- Never return an empty graph when a conversation exists above or below.
+
+EXTRACTION RULES:
+1. Number every human and assistant turn sequentially (`1..N`) and distribute `angle_deg` evenly from `215` clockwise through `360/0` to `145`.
+2. Populate `inner_nodes` for every tool call, generated/attached file, context anchor, drift/gate check, or major reasoning step, and connect them to turns in `chords`.
+3. Populate `outer_annotations` for every `topic`, `decision`, `gate`, and `question` across the thread using valid statuses (`accepted`, `accepted_by_default`, `rejected`, `deferred`, `open`, `reduced`, `blocked`, `passed`).
+4. Compute exact counts in `summary_metrics` (`total_turns`, `total_tool_calls`, `tool_names`, `total_topics`, `topic_names`, `total_decisions`, `total_questions`, `success_count`, `failed_count`, `skipped_count`, `in_process_count`).
+5. Never invent turns, tool calls, files, or decisions not present in the thread. If exact token counts are unavailable in the interface, set `tokens`, `total_tokens`, `input_tokens`, and `output_tokens` to `0` rather than guessing.
+6. Output ONLY raw valid JSON matching the exact structure below—no markdown fences (` ``` `), no commentary before or after.
+
+OUTPUT TEMPLATE:
 {
   "graph_metadata": {
     "title": "One chat, as a graph",
     "thread_id": "string-id",
     "version": "v25",
-    "generated_at": "2026-11-28T00:00:00Z",
+    "generated_at": "ISO-8601-timestamp",
     "layout": {
       "start_angle_deg": 215,
       "end_angle_deg": 145,
@@ -75,3 +88,5 @@ OUTPUT FORMAT (RAW JSON ONLY — NO MARKDOWN FENCES):
     }
   ]
 }
+
+THREAD:
