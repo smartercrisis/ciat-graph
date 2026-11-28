@@ -3,715 +3,342 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CIAT Conversational Observability Graph</title>
+<title>CIAT Thread Observability Graph</title>
 <style>
-  :root {
-    --bg: #0a0c10;
-    --card: #11151c;
-    --card-2: #161b24;
-    --border: #232a36;
-    --text: #e5e7eb;
-    --muted: #94a3b8;
-    --blue: #38bdf8;
-    --gold: #f59e0b;
-    --green: #22c55e;
-    --red: #ef4444;
-    --purple: #c084fc;
-  }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
+    background: #0a0c10;
+    color: #e5e7eb;
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     line-height: 1.45;
   }
-  .container {
+  .wrap {
     max-width: 960px;
     margin: 0 auto;
-    padding: 14px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
-  .panel {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
+  .card {
+    background: #11151c;
+    border: 1px solid #232a36;
+    border-radius: 10px;
+    padding: 14px;
   }
-  .badge-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    color: var(--muted);
-  }
-  .pill.gold { color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); }
-  .pill.green { color: #4ade80; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.08); }
-  .pill.red { color: #f87171; border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.1); }
-  .pill.blue { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08); }
-
-  h1 {
-    margin: 4px 0 6px;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .sub {
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 14px;
-  }
-
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .kpi {
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .kpi span { font-size: 12px; color: var(--muted); }
-  .kpi strong { font-size: 16px; font-weight: 700; }
-
-  .section-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin: 12px 0 6px;
-  }
-  .chip-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .chip {
-    font-size: 11px;
-    padding: 4px 9px;
-    border-radius: 6px;
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    color: #cbd5e1;
-  }
-
-  /* JSON Loader Drawer */
-  details.loader {
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin-top: 12px;
-  }
-  details.loader summary {
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--blue);
-  }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  .muted { color: #94a3b8; font-size: 12px; }
   textarea {
     width: 100%;
-    height: 110px;
-    margin-top: 10px;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
+    height: 120px;
+    margin-top: 8px;
+    background: #080a0e;
+    color: #e5e7eb;
+    border: 1px solid #2a3342;
     border-radius: 6px;
     padding: 8px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: monospace;
     font-size: 12px;
   }
-  .btn-row {
+  .row {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 8px;
+    align-items: center;
   }
   button {
-    padding: 7px 12px;
+    padding: 9px 14px;
     border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    font-size: 12px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    touch-action: manipulation;
   }
-  button.primary {
-    background: #2563eb;
-    border-color: #2563eb;
-    color: #fff;
-  }
-  button.active-filter {
-    border-color: var(--gold);
-    color: #fbbf24;
-    background: rgba(245, 158, 11, 0.12);
-  }
-  .err { color: var(--red); font-size: 12px; margin-top: 6px; }
-
-  /* Graph Stage */
-  .graph-box {
-    background: #080a0e;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px;
+  button.blue { background: #2563eb; border-color: #2563eb; }
+  .status-msg { font-size: 12px; color: #38bdf8; }
+  .err-msg { font-size: 12px; color: #f87171; margin-top: 6px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
     margin-top: 10px;
   }
+  .kpi {
+    background: #161b24;
+    border: 1px solid #232a36;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .kpi span { display: block; font-size: 11px; color: #94a3b8; }
+  .kpi strong { font-size: 15px; }
   svg {
     width: 100%;
     height: auto;
-    max-height: 640px;
+    max-height: 600px;
+    background: #080a0e;
+    border: 1px solid #232a36;
+    border-radius: 8px;
     display: block;
   }
-  .svg-lbl { font-size: 10.5px; fill: #cbd5e1; }
-  .svg-num { font-size: 10px; fill: #94a3b8; }
-
-  .legend-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .legend-card {
-    background: var(--card-2);
-    border: 1px solid var(--border);
+  .inspector {
+    background: #161b24;
+    border: 1px solid #232a36;
     border-radius: 8px;
     padding: 10px;
-    font-size: 11.5px;
-    color: var(--muted);
+    font-size: 13px;
   }
-  .legend-card strong {
-    display: block;
-    color: var(--text);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 6px;
-  }
-  .dot {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    margin-right: 6px;
-  }
-
-  /* Telemetry & Inspector */
-  .telemetry-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .inspector-box {
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px;
-    margin-top: 10px;
-  }
-  .telemetry-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .t-item {
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-  }
-  .t-item:hover { border-color: #3b475c; }
-  .t-item-title { font-size: 13px; font-weight: 600; color: var(--text); }
-  .t-item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-  .turn-grid {
+  .turns-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
     gap: 6px;
-    margin-top: 10px;
+    margin-top: 8px;
   }
-  .turn-btn {
-    padding: 7px 0;
-    text-align: center;
-    border-radius: 6px;
-    background: var(--card-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-size: 12px;
-  }
-  .turn-btn.human { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
-  .turn-btn.drifted { border-color: rgba(239, 68, 68, 0.7); color: #fca5a5; background: rgba(239, 68, 68, 0.12); }
-  .turn-btn.selected { outline: 2px solid var(--gold); }
+  .t-btn { padding: 7px 0; text-align: center; }
+  .t-btn.drift { border-color: #ef4444; color: #fca5a5; background: rgba(239, 68, 68, 0.14); }
 </style>
 </head>
 <body>
-<div class="container">
-
-  <!-- HEADER & METRICS PANEL -->
-  <div class="panel">
-    <div class="badge-row">
-      <span class="pill gold">CIAT THREAD LOG</span>
-      <span class="pill" id="metaThread">thread: —</span>
-      <span class="pill green" id="driftStatusBadge">ALIGNMENT: NOMINAL</span>
+<div class="wrap">
+  <div class="card">
+    <h1>One chat, as a graph</h1>
+    <div class="muted" id="metaLine">Ready</div>
+    <textarea id="jsonBox" placeholder="Paste JSON output here..."></textarea>
+    <div class="row">
+      <button type="button" class="blue" id="btnRender" onclick="runRender()">Render Graph</button>
+      <button type="button" id="btnSample" onclick="runSample()">Load Sample</button>
+      <button type="button" id="btnClear" onclick="runClear()">Clear</button>
+      <span class="status-msg" id="actionStatus">JS loaded</span>
     </div>
-    <h1 id="graphTitle">One chat, as a graph</h1>
-    <div class="sub" id="graphSub">Log reasoning progression, tool calls, word/token load (~1.33 tok/word), and context drift.</div>
-
-    <div class="kpi-grid" id="kpiGrid"></div>
-
-    <div class="section-label">Tools Invoked</div>
-    <div class="chip-wrap" id="toolsList"></div>
-
-    <div class="section-label">Topics Extracted</div>
-    <div class="chip-wrap" id="topicsList"></div>
-
-    <details class="loader">
-      <summary>Paste / Load Thread JSON (intake-prompt.md output)</summary>
-      <textarea id="jsonInput" placeholder="Paste raw ConversationObservabilityGraph JSON here..."></textarea>
-      <div class="btn-row">
-        <button class="primary" id="renderBtn" type="button">Render Graph</button>
-        <button id="sampleBtn" type="button">Load sample-thread.json</button>
-        <button id="clearBtn" type="button">Clear</button>
-      </div>
-      <div class="err" id="errBox"></div>
-    </details>
+    <div class="err-msg" id="errOut"></div>
+    <div class="kpis" id="kpiOut"></div>
   </div>
 
-  <!-- RADIAL GRAPH & DRIFT VISUALIZER PANEL -->
-  <div class="panel">
-    <div class="badge-row">
-      <span class="section-label" style="margin:0;">Outer Layers:</span>
-      <button class="active-filter" data-layer="topic" type="button">Topics</button>
-      <button class="active-filter" data-layer="decision" type="button">Decisions</button>
-      <button class="active-filter" data-layer="gate" type="button">Gates</button>
-      <button class="active-filter" data-layer="question" type="button">Questions</button>
-      <button id="resetSelBtn" type="button">Reset Selection</button>
-    </div>
-
-    <div class="graph-box">
-      <svg id="canvas" viewBox="0 0 860 860"></svg>
-    </div>
-
-    <div class="legend-grid">
-      <div class="legend-card">
-        <strong>Turn Ring &amp; Drift Deviation</strong>
-        <div><span class="dot" style="background:#38bdf8;"></span>Human turn (on-track ring)</div>
-        <div><span class="dot" style="background:#0a0c10;border:2px solid #38bdf8;"></span>Assistant turn (on-track ring)</div>
-        <div><span class="dot" style="background:#ef4444;"></span>Drifted / Failed / Held turn (pushed outside ring)</div>
-      </div>
-      <div class="legend-card">
-        <strong>Inner Execution Nodes</strong>
-        <div><span class="dot" style="background:#f59e0b;"></span>Tool call / File / Gate check</div>
-        <div><span class="dot" style="background:#38bdf8;"></span>Context anchor / Text step</div>
-      </div>
-      <div class="legend-card">
-        <strong>Outer Telemetry Rings</strong>
-        <div><span class="dot" style="background:#fb923c;"></span>Topic &nbsp; <span class="dot" style="background:#22c55e;"></span>Decision</div>
-        <div><span class="dot" style="background:#facc15;"></span>Gate &nbsp;&nbsp;&nbsp; <span class="dot" style="background:#c084fc;"></span>Question</div>
-      </div>
-    </div>
+  <div class="card">
+    <svg id="svgGraph" viewBox="0 0 800 800"></svg>
   </div>
 
-  <!-- THREAD TELEMETRY & INSPECTOR PANEL -->
-  <div class="panel">
-    <div class="telemetry-header">
-      <div>
-        <div class="section-label" style="margin:0;">Thread Telemetry</div>
-        <strong style="font-size:17px;" id="inspectorHeading">Selected Node / Turn</strong>
-      </div>
-      <span class="pill blue" id="turnCounterBadge">0 Turns</span>
-    </div>
-
-    <div class="inspector-box" id="inspectorBox">
-      Click any turn node, drifted spike, inner node, or outer label on the graph to inspect its summary, word/token load, and alignment status.
-    </div>
-
-    <div class="section-label">Decisions, Gates &amp; Drift Log</div>
-    <div class="telemetry-list" id="telemetryList"></div>
+  <div class="card">
+    <div class="inspector" id="inspOut">Tap any node or turn number to inspect.</div>
+    <div class="turns-grid" id="turnsOut"></div>
   </div>
-
-  <!-- TURN QUICK-JUMP GRID -->
-  <div class="panel">
-    <div class="telemetry-header">
-      <span class="section-label" style="margin:0;">Turn Sequence (Red = Drifted / Off-Track)</span>
-      <span style="font-size:11px;color:var(--muted);">Tap to inspect</span>
-    </div>
-    <div class="turn-grid" id="turnGrid"></div>
-  </div>
-
 </div>
 
 <script>
-const NS = "http://www.w3.org/2000/svg";
-const svg = document.getElementById("canvas");
-const jsonInput = document.getElementById("jsonInput");
-const errBox = document.getElementById("errBox");
-const kpiGrid = document.getElementById("kpiGrid");
-const toolsList = document.getElementById("toolsList");
-const topicsList = document.getElementById("topicsList");
-const inspectorBox = document.getElementById("inspectorBox");
-const inspectorHeading = document.getElementById("inspectorHeading");
-const telemetryList = document.getElementById("telemetryList");
-const turnGrid = document.getElementById("turnGrid");
+const DEFAULT_SAMPLE = {
+  graph_metadata: { title: "One chat, as a graph", thread_id: "demo-01", version: "v25" },
+  summary_metrics: { tool_names: ["web_code_canvas"], topic_names: ["Drift Log", "Static Graph"] },
+  turns: [
+    { turn_index: 1, actor: "human", summary: "Ask for static graph and drift check", angle_deg: 215, words: 14, est_tokens: 19, drift_score: 0, status: "success", gate_verdict: "PASS" },
+    { turn_index: 2, actor: "agent", summary: "Drifted into server idea", angle_deg: 295, words: 30, est_tokens: 40, drift_score: 0.8, drift_reason: "Ignored static constraint", status: "failed", gate_verdict: "BLOCK" },
+    { turn_index: 3, actor: "human", summary: "Corrected back to static HTML", angle_deg: 35, words: 12, est_tokens: 16, drift_score: 0, status: "success", gate_verdict: "PASS" },
+    { turn_index: 4, actor: "agent", summary: "Built clean static renderer", angle_deg: 125, words: 22, est_tokens: 29, drift_score: 0.05, status: "success", gate_verdict: "PASS" }
+  ],
+  inner_nodes: [
+    { node_id: "n1", node_type: "gate_check", label: "Drift Gate", radius_ratio: 0.55, angle_deg: 295 }
+  ],
+  chords: [
+    { source_id: "turn_2", target_id: "n1", relation: "referenced_context", status: "failed" }
+  ],
+  outer_annotations: [
+    { annotation_id: "a1", category: "topic", status: "accepted", label: "Drift Log", turn_index: 1 },
+    { annotation_id: "a2", category: "gate", status: "blocked", label: "Turn 2 Drift", turn_index: 2 }
+  ]
+};
 
-let currentData = null;
-let selectedTurnIndex = null;
-const activeLayers = new Set(["topic", "decision", "gate", "question"]);
-
-function el(tag, attrs = {}) {
-  const n = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  return n;
+function setStatus(msg) {
+  document.getElementById("actionStatus").textContent = msg;
 }
 
-function polar(cx, cy, r, deg) {
-  const rad = (deg - 90) * Math.PI / 180;
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+function setErr(msg) {
+  document.getElementById("errOut").textContent = msg || "";
 }
 
-function countWords(text) {
-  if (!text || typeof text !== "string") return 0;
-  const trimmed = text.trim();
-  return trimmed ? trimmed.split(/\s+/).length : 0;
-}
-
-function isTurnDrifted(t) {
-  const drift = Number(t.drift_score) || 0;
-  return drift >= 0.35 || t.status === "failed" || t.gate_verdict === "HOLD" || t.gate_verdict === "BLOCK";
-}
-
-function showInspector(title, htmlBody) {
-  inspectorHeading.textContent = title;
-  inspectorBox.innerHTML = htmlBody;
+function isDrifted(t) {
+  return (Number(t.drift_score) || 0) >= 0.35 || t.status === "failed" || t.gate_verdict === "HOLD" || t.gate_verdict === "BLOCK";
 }
 
 function inspectTurn(t) {
-  selectedTurnIndex = t.turn_index;
-  const words = Number(t.words) || countWords(t.summary);
-  const estTok = Number(t.est_tokens) || Number(t.tokens) || Math.round(words * 1.33);
-  const drifted = isTurnDrifted(t);
-  const driftScore = typeof t.drift_score === "number" ? t.drift_score.toFixed(2) : (drifted ? "0.75" : "0.05");
-
-  showInspector(
-    `Turn #${t.turn_index} (${t.actor.toUpperCase()})`,
-    `<div style="margin-bottom:6px;">
-      <span class="pill ${drifted ? "red" : "green"}">${drifted ? "DRIFT / OFF-TRACK" : "ALIGNED"}</span>
-      <span class="pill">Gate: ${t.gate_verdict || "PASS"}</span>
-      <span class="pill">Words: ${words} \vert{} ~${estTok} tokens</span>
-      <span class="pill">Drift Score: ${driftScore}</span>
-    </div>
-    <div style="font-size:13px;color:#e5e7eb;margin-top:6px;">${t.summary || ""}</div>
-    ${t.drift_reason ? `<div style="font-size:12px;color:#fca5a5;margin-top:6px;"><strong>Drift Note:</strong> ${t.drift_reason}</div>` : ""}` ); renderTurnGrid(currentData.turns \vert{}\vert{} []); }  function renderTurnGrid(turns) { turnGrid.innerHTML = ""; turns.forEach(t => { const btn = document.createElement("button"); btn.type = "button"; const drifted = isTurnDrifted(t); btn.className = `turn-btn ${t.actor === "human" ? "human" : ""} ${drifted ? "drifted" : ""} ${selectedTurnIndex === t.turn_index ? "selected" : ""}`;
-    btn.textContent = t.turn_index;
-    btn.addEventListener("click", () => inspectTurn(t));
-    turnGrid.appendChild(btn);
-  });
+  const w = Number(t.words) || (t.summary ? t.summary.trim().split(/\s+/).length : 0);
+  const tok = Number(t.est_tokens) || Number(t.tokens) || Math.round(w * 1.33);
+  const drift = isDrifted(t);
+  document.getElementById("inspOut").innerHTML =
+    "<strong>Turn #" + t.turn_index + " (" + (t.actor || "turn") + ")</strong> - " +
+    (drift ? "<span style='color:#f87171'>DRIFTED</span>" : "<span style='color:#4ade80'>ALIGNED</span>") +
+    " | Words: " + w + " | ~" + tok + " tok" +
+    "<div style='margin-top:6px'>" + (t.summary || "") + "</div>" +
+    (t.drift_reason ? "<div style='color:#fca5a5;margin-top:4px'>Reason: " + t.drift_reason + "</div>" : "");
 }
 
-function drawGraph(data) {
-  currentData = data;
+function parseLooseJson(text) {
+  const s = (text || "").trim();
+  if (!s) throw new Error("Empty input.");
+  const start = s.indexOf("{");
+  const end = s.lastIndexOf("}");
+  if (start === -1 || end === -1 || end <= start) throw new Error("No JSON object found.");
+  return JSON.parse(s.slice(start, end + 1));
+}
+
+function renderData(data) {
+  const turns = Array.isArray(data.turns) ? data.turns : [];
+  const inner = Array.isArray(data.inner_nodes) ? data.inner_nodes : [];
+  const chords = Array.isArray(data.chords) ? data.chords : [];
+  const anns = Array.isArray(data.outer_annotations) ? data.outer_annotations : [];
   const meta = data.graph_metadata || {};
-  const m = data.summary_metrics || {};
-  const turns = data.turns || [];
-  const innerNodes = data.inner_nodes || [];
-  const chords = data.chords || [];
-  const anns = data.outer_annotations || [];
 
-  document.getElementById("graphTitle").textContent = meta.title || "One chat, as a graph";
-  document.getElementById("metaThread").textContent = `thread: ${meta.thread_id \vert{}\vert{} "—"}`; document.getElementById("turnCounterBadge").textContent = `${turns.length} Turns`;
+  document.getElementById("metaLine").textContent = "Thread: " + (meta.thread_id || "unknown") + " | Turns: " + turns.length;
 
-  // Compute word + ~1.33 token estimate
-  let totalWords = Number(m.total_words) || 0;
-  let totalEstTokens = Number(m.est_tokens) || Number(m.total_tokens) || 0;
-  if (!totalWords) {
-    totalWords = turns.reduce((acc, t) => acc + (Number(t.words) || countWords(t.summary)), 0);
-  }
-  if (!totalEstTokens) {
-    totalEstTokens = turns.reduce((acc, t) => {
-      const w = Number(t.words) || countWords(t.summary);
-      return acc + (Number(t.est_tokens) || Number(t.tokens) || Math.round(w * 1.33));
-    }, 0);
-  }
-
-  // Ratios & Drift counts
-  const driftedTurns = turns.filter(isTurnDrifted);
-  const alignedTurns = turns.length - driftedTurns.length;
-  const successRatio = turns.length ? Math.round((alignedTurns / turns.length) * 100) + "%" : "0%";
-  const driftRatio = turns.length ? Math.round((driftedTurns.length / turns.length) * 100) + "%" : "0%";
-  const openCount = anns.filter(a => a.status === "open").length;
-  const inProcessRatio = Math.max(1, turns.length) ? Math.round((openCount / Math.max(1, turns.length)) * 100) + "%" : "0%";
-
-  const driftBadge = document.getElementById("driftStatusBadge");
-  if (driftedTurns.length > 0) {
-    driftBadge.className = "pill red";
-    driftBadge.textContent = `DRIFT DETECTED: ${driftedTurns.length} TURN${driftedTurns.length > 1 ? "S" : ""} OFF-TRACK`;
-  } else {
-    driftBadge.className = "pill green";
-    driftBadge.textContent = "ALIGNMENT: NOMINAL (0 DRIFT)";
-  }
-
-  const kpis = [
-    ["Turns", turns.length, "#38bdf8"],
-    ["Est. Words", totalWords, "#e5e7eb"],
-    ["Est. Tokens (~1.33x)", totalEstTokens, "#fbbf24"],
-    ["Aligned / Success", successRatio, "#4ade80"],
-    ["Drift / Error Ratio", driftRatio, driftedTurns.length ? "#f87171" : "#94a3b8"],
-    ["In-Process / Open", `${openCount} (${inProcessRatio})`, "#c084fc"]
-  ];
-  kpiGrid.innerHTML = kpis.map(([label, val, col]) =>
-    `<div class="kpi"><span>${label}</span><strong style="color:${col}">${val}</strong></div>`
-  ).join("");
-
-  const tools = m.tool_names || [];
-  toolsList.innerHTML = tools.length
-    ? tools.map(t => `<span class="chip">${t}</span>`).join("")
-    : `<span class="chip">No external tools logged</span>`;
-
-  const topics = m.topic_names || anns.filter(a => a.category === "topic").map(a => a.label);
-  topicsList.innerHTML = topics.length
-    ? topics.map(tp => `<span class="chip">${tp}</span>`).join("")
-    : `<span class="chip">No topics extracted</span>`;
-
-  // Render Telemetry List (Decisions, Gates, Drifted Turns)
-  const logItems = [
-    ...driftedTurns.map(t => ({
-      title: `Turn #${t.turn_index} Drift / Break: ${t.summary}`, meta: `Turn ${t.turn_index} · ${t.actor} · drift_score=${t.drift_score || "high"}`,
-      status: "DRIFTED",
-      badgeClass: "red",
-      onClick: () => inspectTurn(t)
-    })),
-    ...anns.filter(a => a.category !== "topic").map(a => ({
-      title: a.label,
-      meta: `Turn ${a.turn_index} ·${a.category}`,
-      status: (a.status || "open").toUpperCase(),
-      badgeClass: a.status === "accepted" || a.status === "passed" ? "green" : (a.status === "rejected" || a.status === "blocked" ? "red" : "gold"),
-      onClick: () => showInspector(`${a.category.toUpperCase()}:${a.label}`, `<span class="pill">${a.status}</span> <span class="pill">Turn #${a.turn_index}</span>`)
-    }))
-  ];
-
-  telemetryList.innerHTML = "";
-  logItems.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "t-item";
-    row.innerHTML = `
-      <div>
-        <div class="t-item-title">${item.title}</div>
-        <div class="t-item-meta">${item.meta}</div>
-      </div>
-      <span class="pill ${item.badgeClass}">${item.status}</span>
-    `;
-    row.addEventListener("click", item.onClick);
-    telemetryList.appendChild(row);
+  let words = 0;
+  let tok = 0;
+  let driftCount = 0;
+  turns.forEach(t => {
+    const w = Number(t.words) || (t.summary ? t.summary.trim().split(/\s+/).length : 0);
+    const tk = Number(t.est_tokens) || Number(t.tokens) || Math.round(w * 1.33);
+    words += w;
+    tok += tk;
+    if (isDrifted(t)) driftCount++;
   });
 
-  renderTurnGrid(turns);
+  const aligned = turns.length - driftCount;
+  const succPct = turns.length ? Math.round((aligned / turns.length) * 100) + "%" : "0%";
+  const driftPct = turns.length ? Math.round((driftCount / turns.length) * 100) + "%" : "0%";
+  const openCount = anns.filter(a => a.status === "open").length;
+  const procPct = turns.length ? Math.round((openCount / turns.length) * 100) + "%" : "0%";
 
-  // DRAW RADIAL SVG GRAPH
+  document.getElementById("kpiOut").innerHTML = [
+    ["Turns", turns.length],
+    ["Est. Words", words],
+    ["Est. Tokens (~1.33x)", tok],
+    ["Success Ratio", succPct],
+    ["Drift/Fail Ratio", driftPct],
+    ["In-Process Ratio", procPct]
+  ].map(x => "<div class='kpi'><span>" + x[0] + "</span><strong>" + x[1] + "</strong></div>").join("");
+
+  const svg = document.getElementById("svgGraph");
   svg.innerHTML = "";
-  const cx = 430, cy = 430, baseR = 235, driftZoneR = 290, outerLabelR = 325;
+  const cx = 400, cy = 400, rBase = 225, rOuter = 305;
 
-  // Baseline alignment track + outer drift boundary ring
-  svg.appendChild(el("circle", { cx, cy, r: baseR, fill: "none", stroke: "#263244", "stroke-width": 2 }));
-  svg.appendChild(el("circle", {
-    cx, cy, r: driftZoneR, fill: "none",
-    stroke: "#ef4444", "stroke-opacity": 0.28, "stroke-width": 1.2, "stroke-dasharray": "4 6"
-  }));
+  function mk(tag, attrs) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function pt(r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
 
-  // Center context load gauge
-  svg.appendChild(el("circle", { cx, cy, r: 44, fill: "#11151c", stroke: "#232a36", "stroke-width": 1.5 }));
-  const centerTop = el("text", { x: cx, y: cy - 6, "text-anchor": "middle", fill: "#fbbf24", "font-size": "12", "font-weight": "700" });
-  centerTop.textContent = `~${totalEstTokens} tok`; svg.appendChild(centerTop); const centerSub = el("text", { x: cx, y: cy + 11, "text-anchor": "middle", fill: "#94a3b8", "font-size": "10" }); centerSub.textContent = `${totalWords} words`;
-  svg.appendChild(centerSub);
+  svg.appendChild(mk("circle", { cx, cy, r: rBase, fill: "none", stroke: "#263244", "stroke-width": 2 }));
 
-  const turnCoords = {};
-  turns.forEach((t, idx) => {
-    const deg = typeof t.angle_deg === "number" ? t.angle_deg : (215 + idx * (290 / Math.max(1, turns.length - 1)));
-    const drifted = isTurnDrifted(t);
-    const driftScore = Math.min(1, Math.max(0, Number(t.drift_score) || (drifted ? 0.75 : 0)));
-    // Healthy turns sit ON baseR; drifted turns break OUTWARD past baseR
-    const rNode = drifted ? baseR + 28 + Math.round(driftScore * 30) : baseR;
-    const p = polar(cx, cy, rNode, deg);
-    const pBase = polar(cx, cy, baseR, deg);
-    turnCoords["turn_" + t.turn_index] = p;
+  const turnMap = {};
+  turns.forEach((t, i) => {
+    const deg = typeof t.angle_deg === "number" ? t.angle_deg : (215 + i * (290 / Math.max(1, turns.length - 1)));
+    const drifted = isDrifted(t);
+    const rUse = drifted ? rBase + 38 : rBase;
+    const p = pt(rUse, deg);
+    const p0 = pt(rBase, deg);
+    turnMap["turn_" + t.turn_index] = p;
 
     if (drifted) {
-      // Draw radial deviation spike pulling the node off the ring
-      svg.appendChild(el("line", {
-        x1: pBase.x, y1: pBase.y, x2: p.x, y2: p.y,
-        stroke: "#ef4444", "stroke-width": 2.2, "stroke-dasharray": "3 2"
-      }));
-      // Halo warning ring
-      svg.appendChild(el("circle", {
-        cx: p.x, cy: p.y, r: 13,
-        fill: "rgba(239, 68, 68, 0.16)", stroke: "#ef4444", "stroke-width": 1
-      }));
+      svg.appendChild(mk("line", { x1: p0.x, y1: p0.y, x2: p.x, y2: p.y, stroke: "#ef4444", "stroke-width": 2, "stroke-dasharray": "3 2" }));
     }
 
-    const isHuman = t.actor === "human";
-    const circle = el("circle", {
-      cx: p.x, cy: p.y, r: 7.5,
-      fill: drifted ? "#ef4444" : (isHuman ? "#38bdf8" : "#0a0c10"),
+    const c = mk("circle", {
+      cx: p.x, cy: p.y, r: 8,
+      fill: drifted ? "#ef4444" : (t.actor === "human" ? "#38bdf8" : "#0a0c10"),
       stroke: drifted ? "#fca5a5" : "#38bdf8",
-      "stroke-width": 2.2,
+      "stroke-width": 2,
       style: "cursor:pointer"
     });
-    circle.addEventListener("click", () => inspectTurn(t));
-    svg.appendChild(circle);
+    c.addEventListener("click", () => inspectTurn(t));
+    svg.appendChild(c);
 
-    const pNum = polar(cx, cy, baseR - 18, deg);
-    const numTxt = el("text", { x: pNum.x, y: pNum.y, "text-anchor": "middle", "dominant-baseline": "middle", class: "svg-num" });
-    numTxt.textContent = t.turn_index;
-    svg.appendChild(numTxt);
+    const pLbl = pt(rBase - 18, deg);
+    const tx = mk("text", { x: pLbl.x, y: pLbl.y, "text-anchor": "middle", "dominant-baseline": "middle", fill: "#94a3b8", "font-size": 11 });
+    tx.textContent = t.turn_index;
+    svg.appendChild(tx);
   });
 
-  // Inner nodes
-  const innerCoords = {};
-  innerNodes.forEach(n => {
-    const rIn = baseR * Math.min(0.86, Math.max(0.24, Number(n.radius_ratio) || 0.55));
-    const p = polar(cx, cy, rIn, n.angle_deg || 0);
-    innerCoords[n.node_id] = p;
-    const isTool = n.node_type === "tool_call" || n.node_type === "gate_check" || n.node_type === "file";
-    const dot = el("circle", {
-      cx: p.x, cy: p.y, r: 5.5,
-      fill: isTool ? "#f59e0b" : "#38bdf8",
-      style: "cursor:pointer"
-    });
-    dot.addEventListener("click", () => {
-      showInspector(`Inner Node: ${n.label}`, `<span class="pill gold">${n.node_type}</span> <span class="pill">ID: ${n.node_id}</span>`);
-    });
-    svg.appendChild(dot);
+  const innerMap = {};
+  inner.forEach(n => {
+    const p = pt(rBase * Math.min(0.85, Math.max(0.25, Number(n.radius_ratio) || 0.55)), Number(n.angle_deg) || 0);
+    innerMap[n.node_id] = p;
+    svg.appendChild(mk("circle", { cx: p.x, cy: p.y, r: 5.5, fill: "#f59e0b" }));
   });
 
-  // Chords connecting turns and inner nodes
   chords.forEach(ch => {
-    const a = turnCoords[ch.source_id] || innerCoords[ch.source_id];
-    const b = innerCoords[ch.target_id] || turnCoords[ch.target_id];
-    if (!a || !b) return;
-    const stroke = ch.status === "failed" ? "#ef4444" : (ch.relation === "invoked_tool" ? "#f59e0b" : "#38bdf8");
-    svg.appendChild(el("path", {
-      d: `M ${a.x}${a.y} Q ${cx}${cy} ${b.x}${b.y}`,
-      fill: "none",
-      stroke,
-      "stroke-opacity": ch.status === "failed" ? 0.85 : 0.45,
-      "stroke-width": ch.status === "failed" ? 2 : 1.3
-    }));
+    const a = turnMap[ch.source_id] || innerMap[ch.source_id];
+    const b = innerMap[ch.target_id] || turnMap[ch.target_id];
+    if (a && b) {
+      svg.appendChild(mk("path", {
+        d: "M " + a.x + " " + a.y + " Q " + cx + " " + cy + " " + b.x + " " + b.y,
+        fill: "none",
+        stroke: ch.status === "failed" ? "#ef4444" : "#38bdf8",
+        "stroke-opacity": 0.6,
+        "stroke-width": 1.5
+      }));
+    }
   });
 
-  // Outer annotations (filtered by active layer toggles)
-  anns.filter(a => activeLayers.has(a.category)).forEach((a, idx) => {
-    const refTurn = turns.find(t => t.turn_index === a.turn_index);
-    const deg = refTurn ? refTurn.angle_deg : ((idx * 24) % 360);
-    const p = polar(cx, cy, outerLabelR + (idx % 2) * 22, deg);
-    const col = a.category === "decision" ? "#22c55e"
-              : a.category === "gate" ? "#facc15"
-              : a.category === "question" ? "#c084fc" : "#fb923c";
+  anns.forEach((a, i) => {
+    const rt = turns.find(t => t.turn_index === a.turn_index);
+    const deg = rt ? rt.angle_deg : ((i * 35) % 360);
+    const p = pt(rOuter + (i % 2) * 18, deg);
+    const col = a.category === "decision" ? "#22c55e" : (a.category === "gate" ? "#facc15" : (a.category === "question" ? "#c084fc" : "#fb923c"));
+    svg.appendChild(mk("circle", { cx: p.x, cy: p.y, r: 5, fill: col }));
+    const lb = mk("text", { x: p.x + 8, y: p.y + 3, fill: "#cbd5e1", "font-size": 11 });
+    lb.textContent = a.label || "";
+    svg.appendChild(lb);
+  });
 
-    const marker = el("circle", { cx: p.x, cy: p.y, r: 5, fill: col, style: "cursor:pointer" });
-    marker.addEventListener("click", () => {
-      showInspector(`${a.category.toUpperCase()}:${a.label}`, `<span class="pill">${a.status}</span> <span class="pill">Turn #${a.turn_index}</span>`);
-    });
-    svg.appendChild(marker);
-
-    const anchor = (deg > 0 && deg < 180) ? "start" : "end";
-    const dx = anchor === "start" ? 9 : -9;
-    const lbl = el("text", { x: p.x + dx, y: p.y + 3, "text-anchor": anchor, class: "svg-lbl" });
-    lbl.textContent = a.label;
-    svg.appendChild(lbl);
+  const tg = document.getElementById("turnsOut");
+  tg.innerHTML = "";
+  turns.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "t-btn" + (isDrifted(t) ? " drift" : "");
+    b.textContent = t.turn_index;
+    b.addEventListener("click", () => inspectTurn(t));
+    tg.appendChild(b);
   });
 }
 
-function loadAndRender(raw) {
-  errBox.textContent = "";
+function runRender() {
+  setErr("");
+  setStatus("Rendering...");
   try {
-    const parsed = JSON.parse(raw);
-    drawGraph(parsed);
+    const parsed = parseLooseJson(document.getElementById("jsonBox").value);
+    renderData(parsed);
+    setStatus("Rendered OK");
   } catch (e) {
-    errBox.textContent = "Invalid JSON: " + e.message;
+    setErr("Render failed: " + e.message);
+    setStatus("Error");
   }
 }
 
-document.getElementById("renderBtn").addEventListener("click", () => loadAndRender(jsonInput.value));
+function runSample() {
+  setErr("");
+  const txt = JSON.stringify(DEFAULT_SAMPLE, null, 2);
+  document.getElementById("jsonBox").value = txt;
+  renderData(DEFAULT_SAMPLE);
+  setStatus("Sample loaded");
+}
 
-document.getElementById("sampleBtn").addEventListener("click", async () => {
-  errBox.textContent = "";
-  try {
-    const res = await fetch("./sample-thread.json");
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const txt = await res.text();
-    jsonInput.value = txt;
-    loadAndRender(txt);
-  } catch (e) {
-    errBox.textContent = "Could not load sample-thread.json: " + e.message;
-  }
-});
+function runClear() {
+  document.getElementById("jsonBox").value = "";
+  document.getElementById("kpiOut").innerHTML = "";
+  document.getElementById("svgGraph").innerHTML = "";
+  document.getElementById("turnsOut").innerHTML = "";
+  document.getElementById("inspOut").textContent = "Cleared.";
+  setErr("");
+  setStatus("Cleared");
+}
 
-document.getElementById("clearBtn").addEventListener("click", () => {
-  jsonInput.value = "";
-  errBox.textContent = "";
-  svg.innerHTML = "";
-  kpiGrid.innerHTML = "";
-  telemetryList.innerHTML = "";
-  turnGrid.innerHTML = "";
-});
-
-document.querySelectorAll("[data-layer]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const layer = btn.getAttribute("data-layer");
-    if (activeLayers.has(layer)) {
-      activeLayers.delete(layer);
-      btn.classList.remove("active-filter");
-    } else {
-      activeLayers.add(layer);
-      btn.classList.add("active-filter");
-    }
-    if (currentData) drawGraph(currentData);
-  });
-});
-
-document.getElementById("resetSelBtn").addEventListener("click", () => {
-  selectedTurnIndex = null;
-  if (currentData) renderTurnGrid(currentData.turns || []);
-  showInspector("Selected Node / Turn", "Click any turn node, drifted spike, inner node, or outer label on the graph to inspect its summary, word/token load, and alignment status.");
-});
-
-// Auto-load sample-thread.json on page open
-fetch("./sample-thread.json")
-  .then(r => r.ok ? r.text() : "")
-  .then(txt => {
-    if (txt) {
-      jsonInput.value = txt;
-      loadAndRender(txt);
-    }
-  })
-  .catch(() => {});
+runSample();
 </script>
 </body>
 </html>
