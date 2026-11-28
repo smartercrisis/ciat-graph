@@ -1,4 +1,5 @@
-# CIAT Graph
+# CIAT Observability Graph
+Observability Reinforce Certian Paths, Allowing Them To Persist
 
 A local, no-backend logbook for LLM conversations. Paste the structured JSON your model produces at the end of a thread; get a geometric map of what was decided, what stalled, what was dropped, and how far the conversation drifted from its starting point.
 
