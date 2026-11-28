@@ -170,8 +170,8 @@
     <section>
       <h3>Thread</h3>
       <div class="metric"><span>turns</span><b id="mTurns">0</b></div>
-      <div class="metric"><span>words (summaries)</span><b id="mWords">0</b></div>
-      <div class="metric"><span>est. tokens (chars/4)</span><b id="mTokens">0</b></div>
+      <div class="metric"><span>words in JSON</span><b id="mWords">0</b></div>
+      <div class="metric"><span>est. JSON tokens</span><b id="mTokens">0</b></div>
       <div class="bar"><i id="mTokenBar" style="width:0%;background:#5cc8ff"></i></div>
       <div class="hint" id="mTokenHint" style="margin-top:5px">—</div>
     </section>
@@ -546,7 +546,7 @@ function updatePanel(G,drift){
   document.getElementById("mTokens").textContent = "≈"+tokens.toLocaleString();
   const pct = Math.min(100, Math.round(tokens/20000*100)); const bar = document.getElementById("mTokenBar");
   bar.style.width = Math.max(2,pct)+"%"; bar.style.background = pct>70 ? "#ff6b8a" : pct>40 ? "#ffd166" : "#5cc8ff";
-  document.getElementById("mTokenHint").textContent = `${pct}% of a 20k window · heuristic only (chars/4)`;
+  document.getElementById("mTokenHint").textContent = `${pct}% of a 20k window · counts extracted JSON only`;
 
   const counts={approved:0,in_progress:0,skipped:0,blocked:0};
   G.annotations.forEach(a=>{ if(a.kind!=="topic") counts[a.status]=(counts[a.status]||0)+1; });
