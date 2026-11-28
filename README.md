@@ -67,17 +67,6 @@ If you don't have the JSON, **Paste raw chat** does a local best-effort parse: i
 - Export/import via JSON covers the case where you move domains and localStorage doesn't follow.
 - If you fork this and add a Google Fonts link, an analytics snippet, or a CDN script, you break the tool's core promise. Don't.
 
-## Deploy
-
-### GitHub Pages
-1. Push to a public repo.
-2. Settings → Pages → deploy from `main`, root folder.
-3. Your URL will be `https://<user>.github.io/ciat-graph/`.
-
-### Netlify Drop
-1. Drag the repo folder onto [app.netlify.com/drop](https://app.netlify.com/drop).
-2. Done.
-
 ## Contributing
 
 Issues and PRs welcome. Keep the single-file, no-dependency, no-network promise intact. If a change requires a build step or a server, it belongs in a fork, not here.
