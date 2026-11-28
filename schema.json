@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/USER/ciat-graph/schema.json",
+  "title": "CIAT Graph Thread Log",
+  "description": "Machine-readable log of an LLM conversation, produced by the intake prompt and rendered by ciat-graph.",
+  "type": "object",
+  "required": ["meta", "turns"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title"],
+      "properties": {
+        "title":        { "type": "string", "maxLength": 80 },
+        "goal":         { "type": "string" },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "thread_id":    { "type": "string" },
+        "version":      { "type": "string" }
+      }
+    },
+    "turns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["i", "actor", "summary"],
+        "properties": {
+          "i":       { "type": "integer", "minimum": 1 },
+          "actor":   { "enum": ["human", "agent"] },
+          "summary": { "type": "string", "maxLength": 200 },
+          "status":  { "enum": ["approved", "in_progress", "skipped", "blocked"] }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "label"],
+        "properties": {
+          "id":     { "type": "string" },
+          "type":   { "enum": ["topic", "decision", "question", "artifact", "tool", "gate"] },
+          "label":  { "type": "string", "maxLength": 60 },
+          "turn":   { "type": "integer", "minimum": 1 },
+          "status": { "enum": ["approved", "in_progress", "skipped", "blocked"] }
+        }
+      }
+    },
+    "chords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from":     { "type": "string" },
+          "to":       { "type": "string" },
+          "relation": { "enum": ["replied_to", "invoked_tool", "generated_asset", "referenced_context"] }
+        }
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "label", "turn"],
+        "properties": {
+          "id":       { "type": "string" },
+          "kind":     { "enum": ["topic", "decision", "question", "gate"] },
+          "label":    { "type": "string", "maxLength": 100 },
+          "turn":     { "type": "integer", "minimum": 1 },
+          "end_turn": { "type": "integer", "minimum": 1 },
+          "status":   { "enum": ["approved", "in_progress", "skipped", "blocked"] }
+        }
+      }
+    }
+  }
+}
