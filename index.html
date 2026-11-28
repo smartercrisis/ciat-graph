@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>CIAT Graph — thread logbook</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>CIAT Observability Graph</title>
 <style>
   :root{
     --bg:#07090d; --panel:#0c1219; --line:#18222e; --ink:#e6edf5;
@@ -12,11 +12,9 @@
     --approved:#6ee7a8; --progress:#ffd166; --skipped:#8b9bb0; --blocked:#ff6b8a;
   }
   *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0;background:var(--bg);color:var(--ink);
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
     font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    overflow:hidden;
+    overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none;
   }
   header{
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;
@@ -24,7 +22,7 @@
     position:relative;z-index:30;
   }
   .brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto;min-width:180px}
-  .brand b{font-size:14px;letter-spacing:-.01em}
+  .brand b{font-size:14px;letter-spacing:-.01em;color:#9df0c6}
   .brand span{font-size:10.5px;color:var(--dimmer);font-family:ui-monospace,Menlo,monospace}
   button{
     font:inherit;font-size:12px;font-weight:600;color:#cfe0f0;background:#101a24;
@@ -40,12 +38,14 @@
   svg#graph{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
   svg#graph.dragging{cursor:grabbing}
   text{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
-  .lbl{paint-order:stroke;stroke:#07090d;stroke-width:3.6px;stroke-linejoin:round}
+  .lbl{paint-order:stroke;stroke:#07090d;stroke-width:4px;stroke-linejoin:round}
+  
+  /* Panel */
   #panel{
     position:absolute;top:12px;right:12px;width:296px;max-height:calc(100% - 24px);
     overflow:auto;background:rgba(10,15,22,.92);backdrop-filter:blur(9px);
     border:1px solid var(--line);border-radius:15px;padding:13px 15px 15px;z-index:20;
-    font-size:12px;
+    font-size:12px;transition:transform 0.3s ease;
   }
   #panel h3{margin:0 0 9px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--dimmer);font-weight:700}
   #panel section+section{margin-top:14px;padding-top:13px;border-top:1px solid #131d27}
@@ -62,10 +62,17 @@
   }
   .blockedItem{color:#ff9fb1;font-size:11px;padding:2px 0;display:flex;gap:6px;align-items:flex-start}
   .blockedItem:before{content:"▲";font-size:8px;margin-top:3px;flex:0 0 auto}
-  .modal{
-    position:fixed;inset:0;background:rgba(4,6,9,.72);z-index:60;
-    display:none;align-items:center;justify-content:center;padding:20px;
+  
+  /* Mobile Panel Toggle */
+  #panelToggle{
+    display:none;position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+    z-index:25;background:#123a2c;border-color:#1d6b4f;color:#9df0c6;
+    padding:8px 16px;border-radius:99px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.5);
   }
+
+  /* Modals */
+  .modal{position:fixed;inset:0;background:rgba(4,6,9,.72);z-index:60;
+    display:none;align-items:center;justify-content:center;padding:20px;}
   .modal.open{display:flex}
   .sheet{
     width:min(760px,100%);max-height:86vh;overflow:auto;background:#0b1118;
@@ -91,12 +98,7 @@
   .libitem b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .libitem span{font-size:10.5px;color:var(--dimmer)}
   .mini{padding:5px 9px;font-size:11px;border-radius:7px}
-  #legend{
-    position:absolute;left:12px;bottom:12px;display:flex;gap:14px;flex-wrap:wrap;
-    background:rgba(10,15,22,.88);backdrop-filter:blur(8px);border:1px solid var(--line);
-    border-radius:12px;padding:9px 13px;font-size:11px;color:#93a5ba;z-index:20;max-width:calc(100% - 340px);
-  }
-  #legend div{display:flex;align-items:center;gap:6px}
+
   #toast{
     position:absolute;left:50%;bottom:70px;transform:translateX(-50%) translateY(10px);
     background:#123a2c;color:#9df0c6;border:1px solid #1d6b4f;padding:9px 16px;border-radius:10px;
@@ -108,11 +110,25 @@
     pointer-events:none;z-index:5;
   }
   #emptyHint>div{text-align:center;max-width:480px;padding:24px}
-  #emptyHint b{color:#9df0c6}
+
+  /* --- MOBILE FIXES --- */
   @media (max-width:820px){
-    #panel{width:240px;font-size:11px}
-    #legend{display:none}
-    .brand span{display:none}
+    header { gap: 6px; padding: 10px; }
+    .brand { min-width: 100%; margin-bottom: 6px; }
+    .brand span { display: block; }
+    button { padding: 6px 10px; font-size: 11px; }
+    
+    #panel {
+      top: auto; bottom: 0; left: 0; right: 0; width: 100%;
+      max-height: 50vh; border-radius: 20px 20px 0 0;
+      transform: translateY(100%);
+      border-bottom: none;
+    }
+    #panel.open { transform: translateY(0); }
+    #panelToggle { display: block; }
+    
+    #legend { display: none; }
+    .lbl { stroke-width: 5px; } /* Thicker halo for mobile rendering */
   }
 </style>
 </head>
@@ -120,7 +136,7 @@
 
 <header>
   <div class="brand">
-    <b id="threadTitle">CIAT Graph</b>
+    <b id="threadTitle">CIAT Observability Graph</b>
     <span id="threadMeta">no thread loaded</span>
   </div>
   <button class="primary" id="btnPrompt">Intake prompt</button>
@@ -148,6 +164,8 @@
     </div>
   </div>
 
+  <button id="panelToggle" class="primary">Show Analytics</button>
+
   <div id="panel">
     <section>
       <h3>Thread</h3>
@@ -170,7 +188,7 @@
       <h3>Drift</h3>
       <div class="metric"><span>lexical divergence</span><b id="mDrift">0%</b></div>
       <div class="bar"><i id="mDriftBar" style="width:0%;background:#ffd166"></i></div>
-      <div class="hint" style="margin-top:6px">cumulative divergence between consecutive turns — outward spiral = thread wandering</div>
+      <div class="hint" style="margin-top:6px">Divergence between consecutive turn summaries. 100% = zero shared keywords.</div>
     </section>
     <section>
       <h3>Topics</h3>
@@ -182,23 +200,13 @@
     </section>
   </div>
 
-  <div id="legend">
-    <div><svg width="14" height="14"><path d="M7 1 13 7 7 13 1 7Z" fill="none" stroke="#6ee7a8" stroke-width="2"/></svg>approved</div>
-    <div><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#ffd166" stroke-width="2"/></svg>in progress</div>
-    <div><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#8b9bb0" stroke-width="2"/><line x1="2" y1="12" x2="12" y2="2" stroke="#8b9bb0" stroke-width="2"/></svg>skipped</div>
-    <div><svg width="14" height="14"><path d="M7 1.5 13 12.5 1 12.5Z" fill="none" stroke="#ff6b8a" stroke-width="2"/></svg>blocked</div>
-    <div><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#ffb26b" stroke-width="2"/></svg>human</div>
-    <div><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#5cc8ff" stroke-width="2"/></svg>agent</div>
-    <div><span style="color:#44556a">drag · scroll</span></div>
-  </div>
-
   <div id="toast"></div>
 </main>
 
 <div class="modal" id="modalPrompt">
   <div class="sheet">
     <h2>Intake prompt</h2>
-    <p class="sub">Paste this at the end of any LLM thread. The model answers with the JSON this app renders. No API, no server — you copy, it generates.</p>
+    <p class="sub">Paste this at the end of any LLM thread. The model answers with the JSON this app renders.</p>
     <textarea id="promptText" readonly></textarea>
     <div class="row">
       <button class="primary" id="btnCopyPrompt">Copy prompt</button>
@@ -211,7 +219,7 @@
 <div class="modal" id="modalPaste">
   <div class="sheet">
     <h2 id="pasteTitle">Paste graph JSON</h2>
-    <p class="sub" id="pasteSub">Accepts this app's schema or the original <code>graph_metadata / inner_nodes / outer_annotations</code> format.</p>
+    <p class="sub" id="pasteSub">Accepts this app's schema or the original format.</p>
     <textarea id="pasteArea" placeholder='{ "meta": {...}, "turns": [...] }'></textarea>
     <div class="row">
       <button class="primary" id="btnPasteRender">Render</button>
@@ -252,60 +260,37 @@ Schema:
     "generated_at": "<ISO 8601 timestamp>"
   },
   "turns": [
-    {
-      "i": 1,
-      "actor": "human | agent",
-      "summary": "<what this turn actually did, max 20 words, factual>",
-      "status": "approved | in_progress | skipped | blocked"
-    }
+    { "i": 1, "actor": "human | agent", "summary": "<factual, max 20 words>", "status": "approved | in_progress | skipped | blocked" }
   ],
   "nodes": [
-    {
-      "id": "n1",
-      "type": "topic | decision | question | artifact | tool | gate",
-      "label": "<2-6 word label>",
-      "turn": 1,
-      "status": "approved | in_progress | skipped | blocked"
-    }
+    { "id": "n1", "type": "topic | decision | question | artifact | tool | gate", "label": "<2-6 word label>", "turn": 1, "status": "approved | in_progress | skipped | blocked" }
   ],
   "chords": [
     { "from": "turn_1", "to": "n1", "relation": "replied_to | invoked_tool | generated_asset | referenced_context" }
   ],
   "annotations": [
-    {
-      "id": "a1",
-      "kind": "topic | decision | question | gate",
-      "label": "<2-8 word label>",
-      "turn": 1,
-      "end_turn": 2,
-      "status": "approved | in_progress | skipped | blocked"
-    }
+    { "id": "a1", "kind": "topic | decision | question | gate", "label": "<2-8 word label>", "turn": 1, "end_turn": 2, "status": "approved | in_progress | skipped | blocked" }
   ]
 }
 
 RULES
 1. One turns[] entry per real turn. Do not invent, merge, or skip turns.
 2. status meanings, applied strictly:
-   - approved   = a decision was made and stands
+   - approved = a decision was made and stands
    - in_progress = open question, active work, or unresolved item
-   - skipped    = deliberately dropped, rejected, or deferred
-   - blocked    = attempted but could not proceed (do not use as a synonym for rejected)
+   - skipped = deliberately dropped, rejected, or deferred
+   - blocked = attempted but could not proceed (do not use as a synonym for rejected)
 3. Topics are 2-6 word noun phrases. If a topic returns later, reuse the exact same label.
-4. annotations[] is where the interesting record lives: every decision, every open question, every scope reduction. Include them all, with the turn they occurred on and end_turn if they span turns.
+4. annotations[] is where the interesting record lives: every decision, every open question, every scope reduction.
 5. Summaries are factual. No praise, no hedging, no "the user asked about" filler.
-6. If a field is genuinely unknown, use null. Never fabricate.
 
 Now produce the JSON for this conversation.`;
 
 /* =====================================================================
-   SAMPLE — fictional, non-identifying
+   SAMPLE
    ===================================================================== */
 const SAMPLE = {
-  meta:{
-    title:"Pi sensor dashboard debug",
-    goal:"Get a home temperature/humidity dashboard running on a Raspberry Pi without external cloud services.",
-    generated_at:"2026-11-28T09:00:00+02:00"
-  },
+  meta: { title:"Pi sensor dashboard debug", goal:"Fix a stale sensor dashboard.", generated_at:"2026-11-28T09:00:00+02:00" },
   turns:[
     {i:1, actor:"human", summary:"Dashboard readings stale since yesterday; suspects the Pi's clock or NTP.", status:"in_progress"},
     {i:2, actor:"agent", summary:"Suggests timedatectl and checking NTP sync; provides commands.", status:"in_progress"},
@@ -325,49 +310,44 @@ const SAMPLE = {
     {i:16,actor:"human", summary:"Accepts the offset; will monitor for one week.", status:"approved"}
   ],
   nodes:[
-    {id:"ntp",     type:"topic",    label:"NTP / system clock",    turn:2,  status:"in_progress"},
-    {id:"cache",   type:"topic",    label:"Flask-Caching layer",   turn:6,  status:"blocked"},
-    {id:"restart", type:"tool",     label:"systemctl restart",     turn:6,  status:"approved"},
-    {id:"logs",    type:"artifact", label:"sensor read logs",      turn:9,  status:"in_progress"},
-    {id:"i2c",     type:"topic",    label:"I2C bus contention",    turn:10, status:"approved"},
-    {id:"service2",type:"topic",    label:"Second sensor service", turn:11, status:"approved"},
-    {id:"mutex",   type:"topic",    label:"I2C mutex option",      turn:13, status:"in_progress"},
-    {id:"offset",  type:"topic",    label:"5s scheduling offset",  turn:15, status:"approved"}
+    {id:"ntp", type:"topic", label:"NTP / system clock", turn:2, status:"in_progress"},
+    {id:"cache", type:"topic", label:"Flask-Caching layer", turn:6, status:"blocked"},
+    {id:"restart", type:"tool", label:"systemctl restart", turn:6, status:"approved"},
+    {id:"logs", type:"artifact", label:"sensor read logs", turn:9, status:"in_progress"},
+    {id:"i2c", type:"topic", label:"I2C bus contention", turn:10, status:"approved"},
+    {id:"service2", type:"topic", label:"Second sensor service", turn:11, status:"approved"},
+    {id:"mutex", type:"topic", label:"I2C mutex option", turn:13, status:"in_progress"},
+    {id:"offset", type:"topic", label:"5s scheduling offset", turn:15, status:"approved"}
   ],
   chords:[
-    {from:"turn_2", to:"ntp",     relation:"replied_to"},
-    {from:"turn_6", to:"cache",   relation:"replied_to"},
-    {from:"turn_6", to:"restart", relation:"invoked_tool"},
-    {from:"turn_9", to:"logs",    relation:"generated_asset"},
-    {from:"turn_10",to:"i2c",     relation:"replied_to"},
-    {from:"turn_11",to:"service2",relation:"replied_to"},
-    {from:"turn_13",to:"mutex",   relation:"replied_to"},
-    {from:"turn_15",to:"offset",  relation:"replied_to"}
+    {from:"turn_2", to:"ntp", relation:"replied_to"}, {from:"turn_6", to:"cache", relation:"replied_to"},
+    {from:"turn_6", to:"restart", relation:"invoked_tool"}, {from:"turn_9", to:"logs", relation:"generated_asset"},
+    {from:"turn_10", to:"i2c", relation:"replied_to"}, {from:"turn_11", to:"service2", relation:"replied_to"},
+    {from:"turn_13", to:"mutex", relation:"replied_to"}, {from:"turn_15", to:"offset", relation:"replied_to"}
   ],
   annotations:[
-    {id:"a1",kind:"topic",   label:"System clock & NTP check",              turn:1, end_turn:3,  status:"approved"},
-    {id:"a2",kind:"topic",   label:"App-layer caching",                     turn:4, end_turn:7,  status:"blocked"},
-    {id:"a3",kind:"topic",   label:"I2C bus contention",                    turn:8, end_turn:11, status:"approved"},
-    {id:"a4",kind:"topic",   label:"Concurrent service scheduling",         turn:12,end_turn:16, status:"approved"},
-    {id:"d1",kind:"decision",label:"Defer reboot; investigate app layer",   turn:4,  status:"skipped"},
-    {id:"q1",kind:"question",label:"Where is the staleness introduced?",    turn:3,  status:"in_progress"},
-    {id:"d2",kind:"decision",label:"Disable Flask-Caching and restart",     turn:6,  status:"approved"},
-    {id:"g1",kind:"gate",    label:"Caching fix applied; still stale",      turn:7,  status:"blocked"},
-    {id:"q2",kind:"question",label:"What do the sensor read logs show?",    turn:8,  status:"in_progress"},
-    {id:"d3",kind:"decision",label:"Attribute root cause to I2C contention",turn:10, status:"approved"},
-    {id:"d4",kind:"decision",label:"Stop the second service",               turn:11, status:"approved"},
-    {id:"q3",kind:"question",label:"Can the second service keep running?",  turn:12, status:"in_progress"},
-    {id:"q4",kind:"question",label:"Offset or mutex long-term?",            turn:14, status:"in_progress"},
-    {id:"d5",kind:"decision",label:"Use 5s offset instead of a mutex",      turn:15, status:"approved"},
-    {id:"d6",kind:"decision",label:"Adopt offset; monitor for one week",    turn:16, status:"approved"}
+    {id:"a1", kind:"topic", label:"System clock & NTP check", turn:1, end_turn:3, status:"approved"},
+    {id:"a2", kind:"topic", label:"App-layer caching", turn:4, end_turn:7, status:"blocked"},
+    {id:"a3", kind:"topic", label:"I2C bus contention", turn:8, end_turn:11, status:"approved"},
+    {id:"a4", kind:"topic", label:"Concurrent service scheduling", turn:12, end_turn:16, status:"approved"},
+    {id:"d1", kind:"decision", label:"Defer reboot; investigate app layer", turn:4, status:"skipped"},
+    {id:"q1", kind:"question", label:"Where is the staleness introduced?", turn:3, status:"in_progress"},
+    {id:"d2", kind:"decision", label:"Disable Flask-Caching and restart", turn:6, status:"approved"},
+    {id:"g1", kind:"gate", label:"Caching fix applied; still stale", turn:7, status:"blocked"},
+    {id:"q2", kind:"question", label:"What do the sensor read logs show?", turn:8, status:"in_progress"},
+    {id:"d3", kind:"decision", label:"Attribute root cause to I2C contention", turn:10, status:"approved"},
+    {id:"d4", kind:"decision", label:"Stop the second service", turn:11, status:"approved"},
+    {id:"q3", kind:"question", label:"Can the second service keep running?", turn:12, status:"in_progress"},
+    {id:"q4", kind:"question", label:"Offset or mutex long-term?", turn:14, status:"in_progress"},
+    {id:"d5", kind:"decision", label:"Use 5s offset instead of a mutex", turn:15, status:"approved"},
+    {id:"d6", kind:"decision", label:"Adopt offset; monitor for one week", turn:16, status:"approved"}
   ]
 };
 
 /* =====================================================================
-   NORMALIZER
+   NORMALIZER & LOGIC
    ===================================================================== */
 const STOP = new Set(("the a an and or but if then than that this these those of to in on for with by from as at is are was were be been being it its it's i you he she we they them his her our your their not no yes do does did can could should would will just so very much more most some any all about into over under again once here there when where why how what which who whom also only own same too s t don now").split(" "));
-
 function mapStatus(s){
   if(s==null) return "in_progress";
   s=String(s).toLowerCase().trim();
@@ -393,6 +373,7 @@ function normalize(raw){
   const anyAngle = turnsIn.some(t=>t.angle_deg!=null);
   const start = (raw.graph_metadata && raw.graph_metadata.layout && raw.graph_metadata.layout.start_angle_deg) || 215;
   const sweep = 290;
+  
   const turns = turnsIn.map((t,i)=>({
     i: t.i!=null ? t.i : (t.turn_index!=null ? t.turn_index : i+1),
     actor: (t.actor||"human").toLowerCase()==="agent"?"agent":"human",
@@ -401,25 +382,19 @@ function normalize(raw){
     angle: anyAngle && t.angle_deg!=null ? t.angle_deg : start + (sweep * (n===1?0:i/(n-1))),
     attachments: t.attachments||[]
   })).sort((a,b)=>a.i-b.i);
-  const angleOfTurn = {};
-  turns.forEach(t=>angleOfTurn[t.i]=t.angle);
+  
+  const angleOfTurn = {}; turns.forEach(t=>angleOfTurn[t.i]=t.angle);
+  
   const nodes = nodesIn.map((nd,i)=>{
     const turnRef = nd.turn!=null?nd.turn:null;
     let angle = nd.angle_deg!=null ? nd.angle_deg : (turnRef!=null && angleOfTurn[turnRef]!=null ? angleOfTurn[turnRef] : start + sweep*(i/Math.max(1,nodesIn.length-1)));
     let rr = nd.radius_ratio!=null ? nd.radius_ratio : null;
     const type = mapNodeType(nd.node_type||nd.type);
     if(rr==null) rr = type==="tool" ? 0.76 : type==="artifact" ? 0.60 : type==="gate" ? 0.68 : 0.50;
-    return {
-      id: nd.node_id||nd.id||("n"+(i+1)),
-      type, label: nd.label||"", turn: turnRef,
-      status: mapStatus(nd.status), angle, rr
-    };
+    return { id: nd.node_id||nd.id||("n"+(i+1)), type, label: nd.label||"", turn: turnRef, status: mapStatus(nd.status), angle, rr };
   });
   const nodeById={}; nodes.forEach(x=>nodeById[x.id]=x);
-  const chords = chordsIn.map(c=>({
-    from: c.source_id||c.from, to: c.target_id||c.to,
-    relation: c.relation||"replied_to", status: c.status||"success"
-  }));
+  const chords = chordsIn.map(c=>({ from: c.source_id||c.from, to: c.target_id||c.to, relation: c.relation||"replied_to", status: c.status||"success" }));
   const annotations = annIn.map((a,i)=>({
     id: a.annotation_id||a.id||("a"+(i+1)),
     kind: a.category||a.kind||"question",
@@ -429,31 +404,11 @@ function normalize(raw){
     status: mapStatus(a.status)
   })).filter(a=>a.turn!=null && angleOfTurn[a.turn]!=null);
   annotations.sort((a,b)=>a.turn-b.turn);
-  return {
-    meta:{
-      title: meta.title||"Untitled thread",
-      goal: meta.goal||"",
-      generated_at: meta.generated_at||"",
-      thread_id: meta.thread_id||"",
-      version: meta.version||""
-    },
-    turns, nodes, chords, annotations, nodeById
-  };
+  return { meta:{ title: meta.title||"Untitled thread", goal: meta.goal||"", generated_at: meta.generated_at||"", thread_id: meta.thread_id||"", version: meta.version||"" }, turns, nodes, chords, annotations, nodeById };
 }
 
-/* =====================================================================
-   DRIFT
-   ===================================================================== */
-function toks(s){
-  return new Set(String(s||"").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF\s]/g," ").split(/\s+/)
-    .filter(w=>w.length>3 && !STOP.has(w)));
-}
-function jacc(a,b){
-  if(!a.size && !b.size) return 1;
-  let inter=0; a.forEach(w=>{ if(b.has(w)) inter++; });
-  const uni=a.size+b.size-inter;
-  return uni? inter/uni : 1;
-}
+function toks(s){ return new Set(String(s||"").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF\s]/g," ").split(/\s+/).filter(w=>w.length>3 && !STOP.has(w))); }
+function jacc(a,b){ if(!a.size && !b.size) return 1; let inter=0; a.forEach(w=>{ if(b.has(w)) inter++; }); const uni=a.size+b.size-inter; return uni? inter/uni : 1; }
 function computeDrift(turns){
   const sets = turns.map(t=>toks(t.summary));
   const raw = [0];
@@ -481,334 +436,181 @@ const P=(r,a)=>[L.CX + r*Math.cos(a*Math.PI/180), L.CY - r*Math.sin(a*Math.PI/18
 function E(tag,attrs,parent){
   const el=document.createElementNS(NS,tag);
   for(const k in attrs){ if(attrs[k]!=null) el.setAttribute(k,attrs[k]); }
-  (parent||scene).appendChild(el);
-  return el;
+  (parent||scene).appendChild(el); return el;
 }
 function trunc(s,n){ s=String(s||""); if(s.length<=n) return s; return s.slice(0,n-1).trimEnd()+"…"; }
-function arcPath(r,a0,a1){
-  const [x0,y0]=P(r,a0),[x1,y1]=P(r,a1);
-  const large=(a1-a0)>180?1:0;
-  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 0 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-}
-function chordPath(x1,y1,x2,y2){
-  const mx=(x1+x2)/2,my=(y1+y2)/2;
-  const cx=L.CX+(mx-L.CX)*0.42, cy=L.CY+(my-L.CY)*0.42;
-  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-}
-function hexPath(cx,cy,r){
-  let d="";
-  for(let i=0;i<6;i++){
-    const a=(60*i-30)*Math.PI/180;
-    d+=(i?"L":"M")+(cx+r*Math.cos(a)).toFixed(2)+" "+(cy+r*Math.sin(a)).toFixed(2);
-  }
-  return d+"Z";
-}
+function arcPath(r,a0,a1){ const [x0,y0]=P(r,a0),[x1,y1]=P(r,a1); const large=(a1-a0)>180?1:0; return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 0 ${x1.toFixed(2)} ${y1.toFixed(2)}`; }
+function chordPath(x1,y1,x2,y2){ const mx=(x1+x2)/2,my=(y1+y2)/2; const cx=L.CX+(mx-L.CX)*0.42, cy=L.CY+(my-L.CY)*0.42; return `M ${x1.toFixed(2)} ${y1.toFixed(2)} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${x2.toFixed(2)} ${y2.toFixed(2)}`; }
+function hexPath(cx,cy,r){ let d=""; for(let i=0;i<6;i++){ const a=(60*i-30)*Math.PI/180; d+=(i?"L":"M")+(cx+r*Math.cos(a)).toFixed(2)+" "+(cy+r*Math.sin(a)).toFixed(2); } return d+"Z"; }
 function radialText(parent,angle,r0,str,o){
-  o=o||{};
-  const size=o.size||13, fill=o.fill||"#cfd8e3", weight=o.weight||600,
-        anchor=o.anchor||"start", opacity=o.opacity==null?1:o.opacity;
+  o=o||{}; const size=o.size||13, fill=o.fill||"#cfd8e3", weight=o.weight||600, anchor=o.anchor||"start", opacity=o.opacity==null?1:o.opacity;
   const flip=Math.cos(angle*Math.PI/180)<0;
   const g=E("g",{transform:`translate(${L.CX},${L.CY}) rotate(${flip?180-angle:-angle})`},parent);
   const a=flip?(anchor==="start"?"end":anchor==="end"?"start":"middle"):anchor;
-  const t=E("text",{
-    x:flip?-r0:r0,y:0,"font-size":size,"font-weight":weight,fill,opacity,
-    "text-anchor":a,"dominant-baseline":"middle",class:"lbl"
-  },g);
-  t.textContent=str;
-  return t;
+  const t=E("text",{ x:flip?-r0:r0,y:0,"font-size":size,"font-weight":weight,fill,opacity,"text-anchor":a,"dominant-baseline":"middle",class:"lbl" },g);
+  t.textContent=str; return t;
 }
 function tangentialText(parent,angle,r,str,o){
-  o=o||{};
-  const size=o.size||14, fill=o.fill||"#cfd8e3", weight=o.weight||700,
-        opacity=o.opacity==null?1:o.opacity;
-  const flip=Math.sin(angle*Math.PI/180)>0;
-  const rot=-angle+(flip?90:-90);
-  const [x,y]=P(r,angle);
-  const t=E("text",{
-    x:0,y:0,"font-size":size,"font-weight":weight,fill,opacity,
-    "text-anchor":"middle","dominant-baseline":"middle",class:"lbl",
-    transform:`translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${rot})`
-  },parent);
-  t.textContent=str;
-  return t;
+  o=o||{}; const size=o.size||14, fill=o.fill||"#cfd8e3", weight=o.weight||700, opacity=o.opacity==null?1:o.opacity;
+  const flip=Math.sin(angle*Math.PI/180)>0; const rot=-angle+(flip?90:-90); const [x,y]=P(r,angle);
+  const t=E("text",{ x:0,y:0,"font-size":size,"font-weight":weight,fill,opacity,"text-anchor":"middle","dominant-baseline":"middle",class:"lbl",transform:`translate(${x.toFixed(2)},${y.toFixed(2)}) rotate(${rot})` },parent);
+  t.textContent=str; return t;
 }
 function statusGlyph(parent,x,y,status,color,size){
   size=size||9;
-  if(status==="approved"){
-    E("path",{d:`M ${x} ${y-size} L ${x+size} ${y} L ${x} ${y+size} L ${x-size} ${y} Z`,fill:"#0c1219",stroke:color,"stroke-width":2.2},parent);
-  } else if(status==="blocked"){
-    E("path",{d:`M ${x} ${y-size} L ${x+size} ${y+size*0.85} L ${x-size} ${y+size*0.85} Z`,fill:"#0c1219",stroke:color,"stroke-width":2.2},parent);
-  } else if(status==="skipped"){
-    E("circle",{cx:x,cy:y,r:size,fill:"#0c1219",stroke:color,"stroke-width":2},parent);
-    E("line",{x1:x-size*0.8,y1:y+size*0.8,x2:x+size*0.8,y2:y-size*0.8,stroke:color,"stroke-width":2},parent);
-  } else {
-    E("circle",{cx:x,cy:y,r:size,fill:"#0c1219",stroke:color,"stroke-width":2.2},parent);
-  }
+  if(status==="approved"){ E("path",{d:`M ${x} ${y-size} L ${x+size} ${y} L ${x} ${y+size} L ${x-size} ${y} Z`,fill:"#0c1219",stroke:color,"stroke-width":2.2},parent); }
+  else if(status==="blocked"){ E("path",{d:`M ${x} ${y-size} L ${x+size} ${y+size*0.85} L ${x-size} ${y+size*0.85} Z`,fill:"#0c1219",stroke:color,"stroke-width":2.2},parent); }
+  else if(status==="skipped"){ E("circle",{cx:x,cy:y,r:size,fill:"#0c1219",stroke:color,"stroke-width":2},parent); E("line",{x1:x-size*0.8,y1:y+size*0.8,x2:x+size*0.8,y2:y-size*0.8,stroke:color,"stroke-width":2},parent); }
+  else { E("circle",{cx:x,cy:y,r:size,fill:"#0c1219",stroke:color,"stroke-width":2.2},parent); }
 }
 function clearScene(){ while(scene.firstChild) scene.removeChild(scene.firstChild); }
 
 function draw(G){
   clearScene();
-  [0.25,0.5,0.75,1].forEach((f,i)=>{
-    E("circle",{cx:L.CX,cy:L.CY,r:L.R_TURN*f,fill:"none",
-      stroke:i===3?"#1b2735":"#111a24","stroke-width":i===3?1.5:1,
-      "stroke-dasharray":i===3?"2 8":null});
-  });
-  G.turns.forEach(t=>{
-    const [x1,y1]=P(70,t.angle), [x2,y2]=P(L.R_TURN-24,t.angle);
-    E("line",{x1,y1,x2,y2,stroke:"#131d29","stroke-width":1});
-  });
-  if(G.turns.length>1){
-    const a0=G.turns[0].angle, a1=G.turns[G.turns.length-1].angle;
-    const a1n = a1 < a0 ? a1+360 : a1;
-    E("path",{d:arcPath(L.R_TURN,a0,a1n),fill:"none",stroke:"#22303f","stroke-width":1.7,"stroke-dasharray":"3 7"});
-  }
+  [0.25,0.5,0.75,1].forEach((f,i)=>{ E("circle",{cx:L.CX,cy:L.CY,r:L.R_TURN*f,fill:"none",stroke:i===3?"#1b2735":"#111a24","stroke-width":i===3?1.5:1,"stroke-dasharray":i===3?"2 8":null}); });
+  G.turns.forEach(t=>{ const [x1,y1]=P(70,t.angle), [x2,y2]=P(L.R_TURN-24,t.angle); E("line",{x1,y1,x2,y2,stroke:"#131d29","stroke-width":1}); });
+  if(G.turns.length>1){ const a0=G.turns[0].angle, a1=G.turns[G.turns.length-1].angle; const a1n = a1 < a0 ? a1+360 : a1; E("path",{d:arcPath(L.R_TURN,a0,a1n),fill:"none",stroke:"#22303f","stroke-width":1.7,"stroke-dasharray":"3 7"}); }
+  
   const drift = computeDrift(G.turns);
   if(G.turns.length>1){
     let d="";
-    G.turns.forEach((t,i)=>{
-      const r = L.R_TURN + 26 + drift.norm[i]*150;
-      const [x,y]=P(r,t.angle);
-      d += (i?" L ":"M ")+x.toFixed(2)+" "+y.toFixed(2);
-    });
+    G.turns.forEach((t,i)=>{ const r = L.R_TURN + 26 + drift.norm[i]*150; const [x,y]=P(r,t.angle); d += (i?" L ":"M ")+x.toFixed(2)+" "+y.toFixed(2); });
     E("path",{d,fill:"none",stroke:"#ffd166","stroke-width":2,"stroke-linecap":"round",opacity:0.55});
-    G.turns.forEach((t,i)=>{
-      const r = L.R_TURN + 26 + drift.norm[i]*150;
-      const [x,y]=P(r,t.angle);
-      E("circle",{cx:x,cy:y,r:2.8,fill:"#ffd166",opacity:0.85});
-    });
-    const lastT=G.turns[G.turns.length-1];
-    const lastR=L.R_TURN + 26 + drift.norm[drift.norm.length-1]*150;
-    const [lx,ly]=P(lastR+16,lastT.angle);
+    G.turns.forEach((t,i)=>{ const r = L.R_TURN + 26 + drift.norm[i]*150; const [x,y]=P(r,t.angle); E("circle",{cx:x,cy:y,r:2.8,fill:"#ffd166",opacity:0.85}); });
+    const lastT=G.turns[G.turns.length-1]; const lastR=L.R_TURN + 26 + drift.norm[drift.norm.length-1]*150; const [lx,ly]=P(lastR+16,lastT.angle);
     E("text",{x:lx,y:ly,"font-size":12,"font-weight":700,fill:"#ffd166",opacity:0.9,"text-anchor":"middle","dominant-baseline":"middle"},scene).textContent="drift";
   }
+
   const topics = G.annotations.filter(a=>a.kind==="topic");
   topics.forEach((a,i)=>{
-    const a0=G.turns.find(t=>t.i===a.turn).angle;
-    const a1=G.turns.find(t=>t.i===a.end_turn).angle;
-    const a1n = a1 < a0 ? a1+360 : a1;
-    const span = a1n-a0;
-    const color = TOPIC_COLORS[i%TOPIC_COLORS.length];
-    const width = span>90 ? 10 : span>40 ? 8 : 6;
+    const a0=G.turns.find(t=>t.i===a.turn).angle; const a1=G.turns.find(t=>t.i===a.end_turn).angle;
+    const a1n = a1 < a0 ? a1+360 : a1; const span = a1n-a0;
+    const color = TOPIC_COLORS[i%TOPIC_COLORS.length]; const width = span>90 ? 10 : span>40 ? 8 : 6;
     E("path",{d:arcPath(L.R_TOPIC,a0,a1n),fill:"none",stroke:color,"stroke-width":width,"stroke-linecap":"round",opacity:0.85});
     const label = `${a.label}${a.status==="blocked"?" ▲":a.status==="skipped"?" ⊘":""}`;
     tangentialText(scene,(a0+a1n)/2,L.R_TOPIC+22,trunc(label,42),{size:14,fill:color,weight:700,opacity:a.status==="skipped"?0.55:1});
   });
-  const nodePos = (id)=>{
-    if(String(id).indexOf("turn_")===0){
-      const idx=parseInt(String(id).slice(5),10);
-      const t=G.turns.find(x=>x.i===idx);
-      return t?P(L.R_TURN,t.angle):null;
-    }
-    const nd=G.nodeById[id];
-    return nd?P(nd.rr*L.R_NODE,nd.angle):null;
-  };
+
+  const nodePos = (id)=>{ if(String(id).indexOf("turn_")===0){ const idx=parseInt(String(id).slice(5),10); const t=G.turns.find(x=>x.i===idx); return t?P(L.R_TURN,t.angle):null; } const nd=G.nodeById[id]; return nd?P(nd.rr*L.R_NODE,nd.angle):null; };
+  
   G.chords.forEach(c=>{
-    const p1=nodePos(c.from), p2=nodePos(c.to);
-    if(!p1||!p2) return;
+    const p1=nodePos(c.from), p2=nodePos(c.to); if(!p1||!p2) return;
     const col=REL_COLOR[c.relation]||"#46586d";
-    E("path",{d:chordPath(p1[0],p1[1],p2[0],p2[1]),
-      fill:"none",stroke:col,"stroke-width":c.relation==="referenced_context"?1.2:1.9,
-      "stroke-dasharray":c.relation==="referenced_context"?"5 6":null,opacity:0.5});
+    E("path",{d:chordPath(p1[0],p1[1],p2[0],p2[1]),fill:"none",stroke:col,"stroke-width":c.relation==="referenced_context"?1.2:1.9,"stroke-dasharray":c.relation==="referenced_context"?"5 6":null,opacity:0.5});
   });
+
   G.nodes.forEach(nd=>{
-    const [x,y]=P(nd.rr*L.R_NODE, nd.angle);
-    const baseCol = TYPE_COLOR[nd.type]||"#7fa7cf";
-    const stCol = STATUS_COLOR[nd.status]||"#ffd166";
+    const [x,y]=P(nd.rr*L.R_NODE, nd.angle); const baseCol = TYPE_COLOR[nd.type]||"#7fa7cf"; const stCol = STATUS_COLOR[nd.status]||"#ffd166";
     E("circle",{cx:x,cy:y,r:15,fill:baseCol,opacity:0.12});
-    if(nd.type==="tool"){
-      E("path",{d:hexPath(x,y,9),fill:"#0c1219",stroke:baseCol,"stroke-width":2.2});
-    } else if(nd.type==="artifact"){
-      E("rect",{x:x-8,y:y-8,width:16,height:16,rx:3,fill:"#0c1219",stroke:baseCol,"stroke-width":2.2});
-    } else if(nd.type==="gate"){
-      E("path",{d:`M ${x} ${y-11} L ${x+11} ${y} L ${x} ${y+11} L ${x-11} ${y} Z`,fill:"#0c1219",stroke:baseCol,"stroke-width":2.2});
-    } else {
-      statusGlyph(scene,x,y,nd.status,stCol,9);
-      E("circle",{cx:x,cy:y,r:13,fill:"none",stroke:baseCol,"stroke-width":1.2,opacity:0.45});
-    }
-    const inward = nd.rr>0.62;
-    const labelCol = nd.status==="blocked" ? "#ff9fb1" : nd.status==="skipped" ? "#7d8ea3" : baseCol;
-    radialText(scene, nd.angle, inward ? nd.rr*L.R_NODE - 20 : nd.rr*L.R_NODE + 20,
-      trunc(nd.label,30),
-      {size:13, fill:labelCol, weight:650, anchor:inward?"end":"start",
-       opacity:nd.status==="skipped"?0.6:0.95});
+    if(nd.type==="tool") E("path",{d:hexPath(x,y,9),fill:"#0c1219",stroke:baseCol,"stroke-width":2.2});
+    else if(nd.type==="artifact") E("rect",{x:x-8,y:y-8,width:16,height:16,rx:3,fill:"#0c1219",stroke:baseCol,"stroke-width":2.2});
+    else if(nd.type==="gate") E("path",{d:`M ${x} ${y-11} L ${x+11} ${y} L ${x} ${y+11} L ${x-11} ${y} Z`,fill:"#0c1219",stroke:baseCol,"stroke-width":2.2});
+    else { statusGlyph(scene,x,y,nd.status,stCol,9); E("circle",{cx:x,cy:y,r:13,fill:"none",stroke:baseCol,"stroke-width":1.2,opacity:0.45}); }
+    const inward = nd.rr>0.62; const labelCol = nd.status==="blocked" ? "#ff9fb1" : nd.status==="skipped" ? "#7d8ea3" : baseCol;
+    radialText(scene, nd.angle, inward ? nd.rr*L.R_NODE - 20 : nd.rr*L.R_NODE + 20, trunc(nd.label,26), {size:13, fill:labelCol, weight:650, anchor:inward?"end":"start", opacity:nd.status==="skipped"?0.6:0.95});
   });
+
   G.turns.forEach(t=>{
-    const [x,y]=P(L.R_TURN,t.angle);
-    const actorCol = t.actor==="human" ? "#ffb26b" : "#5cc8ff";
-    const stCol = STATUS_COLOR[t.status]||"#ffd166";
-    E("circle",{cx:x,cy:y,r:24,fill:actorCol,opacity:0.07});
-    E("circle",{cx:x,cy:y,r:16,fill:"#0b1118",stroke:actorCol,"stroke-width":2.6});
-    const [sx,sy]=P(L.R_TURN+22,t.angle);
-    E("circle",{cx:sx,cy:sy,r:3.4,fill:stCol});
+    const [x,y]=P(L.R_TURN,t.angle); const actorCol = t.actor==="human" ? "#ffb26b" : "#5cc8ff"; const stCol = STATUS_COLOR[t.status]||"#ffd166";
+    E("circle",{cx:x,cy:y,r:24,fill:actorCol,opacity:0.07}); E("circle",{cx:x,cy:y,r:16,fill:"#0b1118",stroke:actorCol,"stroke-width":2.6});
+    const [sx,sy]=P(L.R_TURN+22,t.angle); E("circle",{cx:sx,cy:sy,r:3.4,fill:stCol});
     E("text",{x,y:y+0.5,"text-anchor":"middle","dominant-baseline":"middle","font-size":14,"font-weight":800,fill:actorCol},scene).textContent=t.i;
-    radialText(scene,t.angle,L.R_LBL,trunc(t.summary,34),
-      {size:13,fill:t.actor==="human"?"#e8bd90":"#9fd2ef",weight:550,opacity:0.93});
+    radialText(scene,t.angle,L.R_LBL,trunc(t.summary,26),{size:13,fill:t.actor==="human"?"#e8bd90":"#9fd2ef",weight:550,opacity:0.93});
   });
+
   const byTurn={};
-  G.annotations.forEach(a=>{
-    if(a.kind==="topic") return;
-    (byTurn[a.turn]=byTurn[a.turn]||[]).push(a);
-  });
+  G.annotations.forEach(a=>{ if(a.kind==="topic") return; (byTurn[a.turn]=byTurn[a.turn]||[]).push(a); });
   Object.keys(byTurn).forEach(k=>{
-    const idx=parseInt(k,10);
-    const t=G.turns.find(x=>x.i===idx);
-    if(!t) return;
+    const idx=parseInt(k,10); const t=G.turns.find(x=>x.i===idx); if(!t) return;
     byTurn[k].forEach((a,i)=>{
-      const r=L.R_ANNO + i*25;
-      const col = STATUS_COLOR[a.status]||"#ffd166";
-      const glyph = a.kind==="decision" ? (a.status==="approved"?"◆":a.status==="blocked"?"▲":"⊘")
-                  : a.kind==="gate" ? "▲" : "?";
-      const [mx,my]=P(r-15,t.angle);
-      E("circle",{cx:mx,cy:my,r:3.6,fill:col});
-      radialText(scene,t.angle,r,`${glyph} ${trunc(a.label,40)}`,
-        {size:13,fill:col,weight:650,opacity:a.status==="skipped"?0.62:1});
+      const r=L.R_ANNO + i*25; const col = STATUS_COLOR[a.status]||"#ffd166";
+      const glyph = a.kind==="decision" ? (a.status==="approved"?"◆":a.status==="blocked"?"▲":"⊘") : a.kind==="gate" ? "▲" : "?";
+      const [mx,my]=P(r-15,t.angle); E("circle",{cx:mx,cy:my,r:3.6,fill:col});
+      radialText(scene,t.angle,r,`${glyph} ${trunc(a.label,30)}`,{size:13,fill:col,weight:650,opacity:a.status==="skipped"?0.62:1});
     });
   });
-  applyView();
-  updatePanel(G,drift);
+
+  applyView(); updatePanel(G,drift);
 }
 
-function applyView(){
-  scene.setAttribute("transform",
-    `translate(${view.x.toFixed(2)},${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`);
-}
+function applyView(){ scene.setAttribute("transform", `translate(${view.x.toFixed(2)},${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`); }
 
 /* =====================================================================
    PANEL
    ===================================================================== */
 function updatePanel(G,drift){
   const words = G.turns.reduce((s,t)=>s + (t.summary.trim()?t.summary.trim().split(/\s+/).length:0),0);
-  const chars = G.turns.reduce((s,t)=>s + t.summary.length,0);
-  const tokens = Math.round(chars/4);
+  const chars = G.turns.reduce((s,t)=>s + t.summary.length,0); const tokens = Math.round(chars/4);
   document.getElementById("mTurns").textContent = G.turns.length;
   document.getElementById("mWords").textContent = words.toLocaleString();
   document.getElementById("mTokens").textContent = "≈"+tokens.toLocaleString();
-  const pct = Math.min(100, Math.round(tokens/20000*100));
-  const bar = document.getElementById("mTokenBar");
-  bar.style.width = Math.max(2,pct)+"%";
-  bar.style.background = pct>70 ? "#ff6b8a" : pct>40 ? "#ffd166" : "#5cc8ff";
-  document.getElementById("mTokenHint").textContent =
-    `${pct}% of a 20k window · heuristic only (chars/4, no tokenizer)`;
+  const pct = Math.min(100, Math.round(tokens/20000*100)); const bar = document.getElementById("mTokenBar");
+  bar.style.width = Math.max(2,pct)+"%"; bar.style.background = pct>70 ? "#ff6b8a" : pct>40 ? "#ffd166" : "#5cc8ff";
+  document.getElementById("mTokenHint").textContent = `${pct}% of a 20k window · heuristic only (chars/4)`;
+
   const counts={approved:0,in_progress:0,skipped:0,blocked:0};
   G.annotations.forEach(a=>{ if(a.kind!=="topic") counts[a.status]=(counts[a.status]||0)+1; });
   document.getElementById("sApproved").textContent = counts.approved;
   document.getElementById("sProgress").textContent = counts.in_progress;
   document.getElementById("sSkipped").textContent = counts.skipped;
   document.getElementById("sBlocked").textContent = counts.blocked;
+
   const dPct = Math.round(drift.norm[drift.norm.length-1]*100) || 0;
-  document.getElementById("mDrift").textContent = dPct+"%";
-  const db = document.getElementById("mDriftBar");
-  db.style.width = Math.max(2,dPct)+"%";
-  db.style.background = dPct>66?"#ff6b8a":dPct>33?"#ffd166":"#6ee7a8";
-  const topicEl=document.getElementById("mTopics");
-  topicEl.innerHTML="";
+  document.getElementById("mDrift").textContent = dPct+"%"; const db = document.getElementById("mDriftBar");
+  db.style.width = Math.max(2,dPct)+"%"; db.style.background = dPct>66?"#ff6b8a":dPct>33?"#ffd166":"#6ee7a8";
+
+  const topicEl=document.getElementById("mTopics"); topicEl.innerHTML="";
   const topics = [...new Set(G.annotations.filter(a=>a.kind==="topic").map(a=>a.label))];
   if(!topics.length){ topicEl.textContent="no topic annotations in this thread"; }
-  else topics.forEach(t=>{
-    const s=document.createElement("span");
-    s.className="tag"; s.textContent=t; topicEl.appendChild(s);
-  });
-  const blocked = G.annotations.filter(a=>a.status==="blocked");
-  const bs=document.getElementById("blockedSection");
-  const bl=document.getElementById("mBlocked");
-  bl.innerHTML="";
+  else topics.forEach(t=>{ const s=document.createElement("span"); s.className="tag"; s.textContent=t; topicEl.appendChild(s); });
+
+  const blocked = G.annotations.filter(a=>a.status==="blocked"); const bs=document.getElementById("blockedSection"); const bl=document.getElementById("mBlocked"); bl.innerHTML="";
   if(blocked.length){
     bs.style.display="block";
-    blocked.forEach(a=>{
-      const d=document.createElement("div");
-      d.className="blockedItem";
-      d.innerHTML=`<span>turn ${a.turn} — ${a.label}</span>`;
-      bl.appendChild(d);
-    });
+    blocked.forEach(a=>{ const d=document.createElement("div"); d.className="blockedItem"; d.innerHTML=`<span>turn ${a.turn} — ${a.label}</span>`; bl.appendChild(d); });
   } else bs.style.display="none";
-  document.getElementById("threadTitle").textContent = G.meta.title || "Untitled thread";
-  const bits=[];
-  if(G.meta.thread_id) bits.push(G.meta.thread_id);
-  if(G.meta.version) bits.push(G.meta.version);
-  bits.push(`${G.turns.length} turns`);
+
+  document.getElementById("threadTitle").textContent = G.meta.title || "CIAT Observability Graph";
+  const bits=[]; if(G.meta.thread_id) bits.push(G.meta.thread_id); if(G.meta.version) bits.push(G.meta.version); bits.push(`${G.turns.length} turns`);
   document.getElementById("threadMeta").textContent = bits.join(" · ");
 }
 
 function showEmpty(){
-  CURRENT=null;
-  clearScene();
-  [0.25,0.5,0.75,1].forEach((f,i)=>{
-    E("circle",{cx:L.CX,cy:L.CY,r:L.R_TURN*f,fill:"none",
-      stroke:"#0e1620","stroke-width":1,"stroke-dasharray":i===3?"2 10":null});
-  });
-  E("circle",{cx:L.CX,cy:L.CY,r:4,fill:"#1a2734"});
-  applyView();
+  CURRENT=null; clearScene();
+  [0.25,0.5,0.75,1].forEach((f,i)=>{ E("circle",{cx:L.CX,cy:L.CY,r:L.R_TURN*f,fill:"none",stroke:"#0e1620","stroke-width":1,"stroke-dasharray":i===3?"2 10":null}); });
+  E("circle",{cx:L.CX,cy:L.CY,r:4,fill:"#1a2734"}); applyView();
   document.getElementById("emptyHint").style.display="flex";
   ["mTurns","mWords","mTokens","sApproved","sProgress","sSkipped","sBlocked"].forEach(id=>document.getElementById(id).textContent="0");
-  document.getElementById("mTokenBar").style.width="0%";
-  document.getElementById("mTokenHint").textContent="—";
-  document.getElementById("mDrift").textContent="0%";
-  document.getElementById("mDriftBar").style.width="0%";
-  document.getElementById("mTopics").textContent="—";
-  document.getElementById("blockedSection").style.display="none";
-  document.getElementById("threadTitle").textContent="CIAT Graph";
-  document.getElementById("threadMeta").textContent="no thread loaded";
+  document.getElementById("mTokenBar").style.width="0%"; document.getElementById("mTokenHint").textContent="—";
+  document.getElementById("mDrift").textContent="0%"; document.getElementById("mDriftBar").style.width="0%";
+  document.getElementById("mTopics").textContent="—"; document.getElementById("blockedSection").style.display="none";
+  document.getElementById("threadTitle").textContent="CIAT Observability Graph"; document.getElementById("threadMeta").textContent="no thread loaded";
 }
 
 /* =====================================================================
    LOADING
    ===================================================================== */
 function load(raw, opts){
-  opts=opts||{};
-  let G;
-  try{ G=normalize(raw); }
-  catch(e){ throw new Error("Could not parse: "+e.message); }
-  view={x:0,y:0,k:1};
-  CURRENT=G;
-  document.getElementById("emptyHint").style.display="none";
-  draw(G);
-  if(opts.saveName){
-    try{ localStorage.setItem("ciatgraph.current", JSON.stringify(raw)); }catch(_){}
-  }
+  opts=opts||{}; let G;
+  try{ G=normalize(raw); } catch(e){ throw new Error("Could not parse: "+e.message); }
+  view={x:0,y:0,k:1}; CURRENT=G; document.getElementById("emptyHint").style.display="none"; draw(G);
+  if(opts.saveName){ try{ localStorage.setItem("ciatgraph.current", JSON.stringify(raw)); }catch(_){} }
 }
-
-function toast(msg){
-  const el=document.getElementById("toast");
-  el.textContent=msg; el.classList.add("show");
-  clearTimeout(el._t);
-  el._t=setTimeout(()=>el.classList.remove("show"),1900);
-}
+function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1900); }
 
 function parseRawTranscript(text){
-  const lines=text.split(/\r?\n/);
-  const turns=[];
-  let cur=null;
+  const lines=text.split(/\r?\n/); const turns=[]; let cur=null;
   const re=/^\s*(user|human|you|assistant|ai|agent|bot|chatgpt|claude|system)\s*[:\-–]\s*(.*)$/i;
   lines.forEach(line=>{
     const m=line.match(re);
-    if(m){
-      if(cur) turns.push(cur);
-      const who=m[1].toLowerCase();
-      cur={actor:/user|human|you/.test(who)?"human":"agent", buf:[m[2]]};
-    } else if(cur){
-      cur.buf.push(line);
-    } else if(line.trim()){
-      cur={actor:"human",buf:[line]};
-    }
+    if(m){ if(cur) turns.push(cur); const who=m[1].toLowerCase(); cur={actor:/user|human|you/.test(who)?"human":"agent", buf:[m[2]]}; }
+    else if(cur){ cur.buf.push(line); } else if(line.trim()){ cur={actor:"human",buf:[line]}; }
   });
   if(cur) turns.push(cur);
-  if(turns.length<2){
-    const blocks=text.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
-    turns.length=0;
-    blocks.forEach((b,i)=>turns.push({actor:i%2?"agent":"human",buf:[b]}));
-  }
-  const outTurns = turns.map((t,i)=>{
-    const full=t.buf.join(" ").replace(/\s+/g," ").trim();
-    const words=full.split(" ").filter(Boolean);
-    const summary=words.slice(0,18).join(" ");
-    return {i:i+1,actor:t.actor,summary:summary||"(empty turn)",status:"in_progress"};
-  });
+  if(turns.length<2){ const blocks=text.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean); turns.length=0; blocks.forEach((b,i)=>turns.push({actor:i%2?"agent":"human",buf:[b]})); }
+  const outTurns = turns.map((t,i)=>{ const full=t.buf.join(" ").replace(/\s+/g," ").trim(); const words=full.split(" ").filter(Boolean); const summary=words.slice(0,18).join(" "); return {i:i+1,actor:t.actor,summary:summary||"(empty turn)",status:"in_progress"}; });
   if(outTurns.length<2) throw new Error("Could not find enough turns in the pasted text.");
-  return {
-    meta:{title:"Raw chat (best-effort)", goal:"", generated_at:new Date().toISOString()},
-    turns: outTurns, nodes:[], chords:[], annotations:[]
-  };
+  return { meta:{title:"Raw chat (best-effort)", goal:"", generated_at:new Date().toISOString()}, turns: outTurns, nodes:[], chords:[], annotations:[] };
 }
 
 /* =====================================================================
@@ -818,155 +620,98 @@ const $=(id)=>document.getElementById(id);
 const openModal=(id)=>$(id).classList.add("open");
 const closeModals=()=>document.querySelectorAll(".modal").forEach(m=>m.classList.remove("open"));
 
-document.addEventListener("click",(e)=>{
-  if(e.target.matches("[data-close]")) closeModals();
-  if(e.target.classList.contains("modal")) closeModals();
+$("panelToggle").addEventListener("click", ()=>{
+  const p = $("panel");
+  p.classList.toggle("open");
+  $("panelToggle").textContent = p.classList.contains("open") ? "Hide Analytics" : "Show Analytics";
 });
+
+document.addEventListener("click",(e)=>{ if(e.target.matches("[data-close]")) closeModals(); if(e.target.classList.contains("modal")) closeModals(); });
 document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") closeModals(); });
 
 $("btnPrompt").addEventListener("click",()=>{ $("promptText").value=INTAKE_PROMPT; openModal("modalPrompt"); });
 $("btnCopyPrompt").addEventListener("click",async()=>{
   const ta=$("promptText");
-  try{ await navigator.clipboard.writeText(ta.value); toast("Prompt copied — paste it at the end of your thread"); }
+  try{ await navigator.clipboard.writeText(ta.value); toast("Prompt copied"); }
   catch(_){ ta.select(); document.execCommand("copy"); toast("Prompt copied"); }
 });
 
 $("btnPaste").addEventListener("click",()=>{
-  $("pasteTitle").textContent="Paste graph JSON";
-  $("pasteSub").innerHTML='Accepts this app\u2019s schema or the original <code>graph_metadata / inner_nodes / outer_annotations</code> format.';
+  $("pasteTitle").textContent="Paste graph JSON"; $("pasteSub").innerHTML='Accepts this app\u2019s schema or the original format.';
   $("pasteArea").value=""; $("pasteErr").textContent="";
-  $("btnPasteRender").onclick=()=>{
-    try{
-      const raw=JSON.parse($("pasteArea").value);
-      load(raw,{saveName:true}); closeModals(); toast("Graph rendered");
-    }catch(e){ $("pasteErr").textContent=e.message; }
-  };
+  $("btnPasteRender").onclick=()=>{ try{ const raw=JSON.parse($("pasteArea").value); load(raw,{saveName:true}); closeModals(); toast("Graph rendered"); }catch(e){ $("pasteErr").textContent=e.message; } };
   openModal("modalPaste");
 });
 
 $("btnRaw").addEventListener("click",()=>{
-  $("pasteTitle").textContent="Paste raw chat";
-  $("pasteSub").textContent="Local best-effort extraction — no LLM involved. Detects 'User:' / 'Assistant:' prefixes or blank-line blocks. Summaries are the first ~18 words of each turn; decisions and topics are not inferred.";
+  $("pasteTitle").textContent="Paste raw chat"; $("pasteSub").textContent="Local best-effort extraction — no LLM involved. Detects 'User:' / 'Assistant:' prefixes or blank-line blocks.";
   $("pasteArea").value=""; $("pasteErr").textContent="";
-  $("btnPasteRender").onclick=()=>{
-    try{
-      const raw=parseRawTranscript($("pasteArea").value);
-      load(raw,{saveName:true}); closeModals(); toast("Raw chat parsed — "+raw.turns.length+" turns");
-    }catch(e){ $("pasteErr").textContent=e.message; }
-  };
+  $("btnPasteRender").onclick=()=>{ try{ const raw=parseRawTranscript($("pasteArea").value); load(raw,{saveName:true}); closeModals(); toast("Raw chat parsed — "+raw.turns.length+" turns"); }catch(e){ $("pasteErr").textContent=e.message; } };
   openModal("modalPaste");
 });
 
 $("btnPasteFile").addEventListener("click",()=>$("fileInput").click());
-$("fileInput").addEventListener("change",(e)=>{
-  const f=e.target.files[0]; if(!f) return;
-  const r=new FileReader();
-  r.onload=()=>{ $("pasteArea").value=r.result; toast("File loaded — press Render"); };
-  r.readAsText(f);
-});
-
+$("fileInput").addEventListener("change",(e)=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $("pasteArea").value=r.result; toast("File loaded — press Render"); }; r.readAsText(f); });
 $("btnSample").addEventListener("click",()=>{ load(SAMPLE,{saveName:true}); toast("Sample thread loaded"); });
 
 const LIB_KEY="ciatgraph.library";
 function getLib(){ try{ return JSON.parse(localStorage.getItem(LIB_KEY)||"[]"); }catch(_){ return []; } }
-function setLib(a){ try{ localStorage.setItem(LIB_KEY,JSON.stringify(a)); }catch(_){ toast("Storage full — export instead"); } }
-function rawForSave(){
-  if(!CURRENT) return null;
-  return {
-    meta:CURRENT.meta,
-    turns:CURRENT.turns.map(t=>({i:t.i,actor:t.actor,summary:t.summary,status:t.status})),
-    nodes:CURRENT.nodes.map(n=>({id:n.id,type:n.type,label:n.label,turn:n.turn,status:n.status})),
-    chords:CURRENT.chords,
-    annotations:CURRENT.annotations
-  };
-}
+function setLib(a){ try{ localStorage.setItem(LIB_KEY,JSON.stringify(a)); }catch(_){ toast("Storage full"); } }
+function rawForSave(){ if(!CURRENT) return null; return { meta:CURRENT.meta, turns:CURRENT.turns.map(t=>({i:t.i,actor:t.actor,summary:t.summary,status:t.status})), nodes:CURRENT.nodes.map(n=>({id:n.id,type:n.type,label:n.label,turn:n.turn,status:n.status})), chords:CURRENT.chords, annotations:CURRENT.annotations }; }
+
 $("btnSave").addEventListener("click",()=>{
   if(!CURRENT){ toast("Nothing to save"); return; }
-  const lib=getLib();
-  lib.unshift({
-    id:"t"+Date.now(),
-    title:CURRENT.meta.title||"Untitled thread",
-    turns:CURRENT.turns.length,
-    savedAt:new Date().toISOString(),
-    data:rawForSave()
-  });
-  setLib(lib.slice(0,60));
-  toast("Saved to library");
+  const lib=getLib(); lib.unshift({ id:"t"+Date.now(), title:CURRENT.meta.title||"Untitled", turns:CURRENT.turns.length, savedAt:new Date().toISOString(), data:rawForSave() });
+  setLib(lib.slice(0,60)); toast("Saved to library");
 });
 $("btnLibrary").addEventListener("click",()=>{ renderLib(); openModal("modalLibrary"); });
 function renderLib(){
-  const list=$("libList"); list.innerHTML="";
-  const lib=getLib();
+  const list=$("libList"); list.innerHTML=""; const lib=getLib();
   if(!lib.length){ list.innerHTML='<div class="hint">Library is empty. Render a graph, then press Save.</div>'; return; }
   lib.forEach(entry=>{
     const row=document.createElement("div"); row.className="libitem";
     const grow=document.createElement("div"); grow.className="grow";
-    const b=document.createElement("b"); b.textContent=entry.title;
-    const s=document.createElement("span"); s.textContent=`${entry.turns} turns · ${new Date(entry.savedAt).toLocaleString()}`;
+    const b=document.createElement("b"); b.textContent=entry.title; const s=document.createElement("span"); s.textContent=`${entry.turns} turns · ${new Date(entry.savedAt).toLocaleString()}`;
     grow.appendChild(b); grow.appendChild(s);
-    const open=document.createElement("button"); open.className="mini primary"; open.textContent="Open";
-    open.onclick=()=>{ load(entry.data,{saveName:true}); closeModals(); toast("Loaded from library"); };
-    const del=document.createElement("button"); del.className="mini ghost"; del.textContent="Delete";
-    del.onclick=()=>{ setLib(getLib().filter(x=>x.id!==entry.id)); renderLib(); };
-    row.appendChild(grow); row.appendChild(open); row.appendChild(del);
-    list.appendChild(row);
+    const open=document.createElement("button"); open.className="mini primary"; open.textContent="Open"; open.onclick=()=>{ load(entry.data,{saveName:true}); closeModals(); toast("Loaded"); };
+    const del=document.createElement("button"); del.className="mini ghost"; del.textContent="Delete"; del.onclick=()=>{ setLib(getLib().filter(x=>x.id!==entry.id)); renderLib(); };
+    row.appendChild(grow); row.appendChild(open); row.appendChild(del); list.appendChild(row);
   });
 }
+
 $("btnExport").addEventListener("click",()=>{
   if(!CURRENT){ toast("Nothing to export"); return; }
-  const blob=new Blob([JSON.stringify(rawForSave(),null,2)],{type:"application/json"});
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download=(CURRENT.meta.title||"thread").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".json";
+  const blob=new Blob([JSON.stringify(rawForSave(),null,2)],{type:"application/json"}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=(CURRENT.meta.title||"thread").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".json";
   a.click(); URL.revokeObjectURL(a.href); toast("Exported JSON");
 });
 
 /* =====================================================================
    ZOOM & PAN
    ===================================================================== */
-function svgPoint(evt){
-  const pt=svg.createSVGPoint();
-  pt.x=evt.clientX; pt.y=evt.clientY;
-  const m=svg.getScreenCTM();
-  return m ? pt.matrixTransform(m.inverse()) : {x:evt.clientX,y:evt.clientY};
-}
+function svgPoint(evt){ const pt=svg.createSVGPoint(); pt.x=evt.clientX; pt.y=evt.clientY; const m=svg.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : {x:evt.clientX,y:evt.clientY}; }
 let dragging=false, last=null;
-svg.addEventListener("pointerdown",(e)=>{
-  dragging=true; last={x:e.clientX,y:e.clientY};
-  svg.classList.add("dragging");
-  svg.setPointerCapture(e.pointerId);
-});
+svg.addEventListener("pointerdown",(e)=>{ dragging=true; last={x:e.clientX,y:e.clientY}; svg.classList.add("dragging"); svg.setPointerCapture(e.pointerId); });
 svg.addEventListener("pointermove",(e)=>{
   if(!dragging||!last) return;
-  const dx=e.clientX-last.x, dy=e.clientY-last.y;
-  last={x:e.clientX,y:e.clientY};
-  const rect=svg.getBoundingClientRect();
-  const scale=2000/Math.min(rect.width,rect.height);
-  view.x += dx*scale; view.y += dy*scale;
-  applyView();
+  const dx=e.clientX-last.x, dy=e.clientY-last.y; last={x:e.clientX,y:e.clientY};
+  const rect=svg.getBoundingClientRect(); const scale=2000/Math.min(rect.width,rect.height);
+  view.x += dx*scale; view.y += dy*scale; applyView();
 });
 svg.addEventListener("pointerup",()=>{ dragging=false; last=null; svg.classList.remove("dragging"); });
 svg.addEventListener("wheel",(e)=>{
-  e.preventDefault();
-  const p=svgPoint(e);
-  const factor=e.deltaY<0?1.12:1/1.12;
+  e.preventDefault(); const p=svgPoint(e); const factor=e.deltaY<0?1.12:1/1.12;
   const k2=Math.max(0.35,Math.min(4,view.k*factor));
-  view.x=p.x-(p.x-view.x)*(k2/view.k);
-  view.y=p.y-(p.y-view.y)*(k2/view.k);
-  view.k=k2;
-  applyView();
+  view.x=p.x-(p.x-view.x)*(k2/view.k); view.y=p.y-(p.y-view.y)*(k2/view.k); view.k=k2; applyView();
 },{passive:false});
 
 /* =====================================================================
-   BOOT — empty state, restore only if user saved something
+   BOOT
    ===================================================================== */
 (function boot(){
   $("promptText").value=INTAKE_PROMPT;
   let restored=false;
-  try{
-    const cur=localStorage.getItem("ciatgraph.current");
-    if(cur){ load(JSON.parse(cur)); restored=true; }
-  }catch(_){}
+  try{ const cur=localStorage.getItem("ciatgraph.current"); if(cur){ load(JSON.parse(cur)); restored=true; } }catch(_){}
   if(!restored) showEmpty();
 })();
 </script>
