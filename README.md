@@ -1,28 +1,40 @@
 # CIAT Thread Observability Graph
 
-Observability Reinforce Certian Paths, Allowing Them To Persist
+**Observability reinforces certain paths, allowing them to exist.**
 
-A static, client-side **Conversation Observability Graph** and thread drift log built to run on **GitHub Pages** (`index.html`) with no backend server or cold-start sleep.
+A static, client-side **Conversation Observability Graph** and thread drift log built to run natively on **GitHub Pages** (`index.html`)—no backend server, no cold starts.
 
-When long LLM threads fill the context window, models can drift, drop earlier rules, or lose track of which topic belonged to which conversation. This tool turns a thread into a structured JSON log (`ConversationObservabilityGraph`) and renders an interactive radial view to monitor reasoning flow, drift spikes, tools, topics, and approximate word/token load.
+When long LLM threads fill the context window, models can drift, forget earlier constraints, or lose track of which topic belonged to which conversation. This tool turns a messy transcript into a structured JSON log (`ConversationObservabilityGraph`) and renders it as an interactive radial view. It helps you answer the most important question: **"What changed, why does it matter, and what should I do about it?"**
 
-## Key Features
-* **Outward Drift Spikes:** Turns flagged with `drift_score >= 0.35`, `status: "failed"`, or `gate_verdict` in `HOLD` / `BLOCK` push outside the main ring in crimson red with a dashed deviation line.
-* **Word & Approximate Token Estimates:** Tracks word counts and estimates token load using a `~1.33` tokens-per-word English prose baseline (`est_tokens = round(words * 1.33)`), paired with aligned/success, drift/fail, and in-process ratios.
-* **Topics, Tools & Telemetry:** Displays extracted topics, invoked tools, outer layer filters (`Topics`, `Decisions`, `Gates`, `Questions`), a turn-by-turn sequence grid, and a node/turn inspector.
-* **Zero-Server Static Hosting:** Runs purely in HTML/CSS/SVG/JS so it stays fast and awake on GitHub Pages.
+## ✨ Key Features
 
-## Repository Files
-* `index.html` — Static single-file dashboard and radial SVG renderer.
-* `intake-prompt.md` — Extractor prompt that converts a pasted `THREAD:` transcript (or the current chat above the prompt when `THREAD:` is blank) into raw JSON.
-* `schema.json` — JSON Schema for `ConversationObservabilityGraph`.
-* `sample-thread.json` — Sample thread payload for quick testing.
+* **Actionable Drift Explanations:** When a turn is flagged for drifting, the inspector doesn't just say it failed—it shows the *Expected Context*, the *Actual Context* (what the model did instead), and a suggested *Recovery Action* to get back on track.
+* **Chronological Timeline View:** While the radial layout is memorable for seeing the "shape" of a conversation, the new Timeline view provides a compact, chronological turn-by-turn list. This makes cause-and-effect easy to trace.
+* **Outward Radial Drift Spikes:** Turns flagged with `drift_score >= 0.35`, `status: "failed"`, or a `BLOCK` gate verdict visually push outside the main ring in crimson red, connected by a dashed deviation line.
+* **Safe & Robust Rendering:** Pasted JSON is treated as strictly untrusted input. All dynamic data (summaries, labels, tool names) is rendered using safe DOM APIs (`textContent`) to prevent XSS. 
+* **Interactive Controls:** Search through turns, filter by actor or drift status, zoom/pan the graph, and export your reviewed JSON with a single click.
+* **Word & Approximate Token Estimates:** Tracks word counts and estimates token load using a `~1.33` tokens-per-word English prose baseline, clearly labeled as an estimate. 
+* **Zero-Server Static Hosting:** Runs purely in HTML, CSS, SVG, and vanilla JavaScript, ensuring it stays fast, secure, and free to host on GitHub Pages.
 
-## How to Use
-1. Paste the prompt from `intake-prompt.md` into an LLM thread (either with a transcript under `THREAD:` or at the end of a live chat with `THREAD:` left blank) to get raw JSON output.
-2. Open `index.html` (via GitHub Pages or locally in a browser).
-3. Paste the extracted JSON into **Thread JSON Input** and click **Render Graph**.
-4. Tap any turn node, red drift spike, inner node, outer label, or turn number button to inspect its details.
+## 📂 Repository Files
 
-## Roadmap Note
-This logger is an early thread-observability utility—future iterations may build on it further within **CIAT** (Context Integrity & Anchoring Technology). Stay tuned.
+* `index.html` — The single-file static dashboard containing the UI, safe DOM rendering logic, and radial SVG renderer.
+* `intake-prompt.md` — The deterministic v26 extractor prompt. Converts a pasted `THREAD:` transcript (or the active chat) into strict JSON, including the new actionable drift fields.
+* `schema.json` — The updated JSON Schema for `ConversationObservabilityGraph`, validating the new actionable fields and review states.
+* `sample-thread.json` — A v26 sample payload to quickly test the new UI features.
+
+## 🚀 How to Use
+
+1. Copy the prompt from `intake-prompt.md` into your LLM thread. 
+   * *Note: Paste a transcript under `THREAD:`, or leave it blank to analyze the live chat up to that point.*
+2. Open `index.html` (via GitHub Pages or locally).
+3. Paste the raw JSON output into the **Thread JSON Input** and click **Render Graph**.
+4. Interact with the dashboard:
+   * Click any **turn node**, **red drift spike**, or **outer label** to open the inspector.
+   * Review the *Actionable Drift* box and click **✓ Mark as Reviewed** to visually clear the drift spike.
+   * Use the **Timeline** view at the bottom to read the conversation chronologically.
+   * Use the **Export JSON** button to save the graph state (including your reviewed flags).
+
+## 🗺️ Roadmap
+
+This logger is an early thread-observability utility. Future iterations will continue to build out the **CIAT** (Context Integrity & Anchoring Technology) ecosystem—focusing on automated threshold calibration, model-specific token estimation, and live-streaming graph updates. Stay tuned.
