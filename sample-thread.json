@@ -1,14 +1,8 @@
-
----
-
-### 3. `sample-thread.json`
-
-```json
 {
   "graph_metadata": {
     "title": "One chat, as a graph",
     "thread_id": "ciat-drift-log-sample-01",
-    "version": "v25",
+    "version": "v26",
     "generated_at": "2026-11-28T15:26:00+02:00",
     "layout": {
       "start_angle_deg": 215,
@@ -48,6 +42,9 @@
       "est_tokens": 51,
       "drift_score": 0.0,
       "drift_reason": "",
+      "expected_context": "",
+      "actual_context": "",
+      "recovery_action": "",
       "attachments": [],
       "status": "success",
       "gate_verdict": "PASS"
@@ -61,6 +58,9 @@
       "est_tokens": 72,
       "drift_score": 0.05,
       "drift_reason": "",
+      "expected_context": "",
+      "actual_context": "",
+      "recovery_action": "",
       "attachments": [],
       "status": "success",
       "gate_verdict": "PASS"
@@ -74,6 +74,9 @@
       "est_tokens": 56,
       "drift_score": 0.0,
       "drift_reason": "",
+      "expected_context": "",
+      "actual_context": "",
+      "recovery_action": "",
       "attachments": [],
       "status": "success",
       "gate_verdict": "PASS"
@@ -87,6 +90,9 @@
       "est_tokens": 90,
       "drift_score": 0.85,
       "drift_reason": "Violated static-only GitHub Pages constraint when context grew.",
+      "expected_context": "Strict requirement for static HTML only (GitHub Pages constraint).",
+      "actual_context": "Proposed a heavy server backend for state management.",
+      "recovery_action": "Revert to client-side JS only. Provide a static export button instead of a server backend.",
       "attachments": [],
       "status": "failed",
       "gate_verdict": "BLOCK"
@@ -100,6 +106,9 @@
       "est_tokens": 41,
       "drift_score": 0.0,
       "drift_reason": "",
+      "expected_context": "",
+      "actual_context": "",
+      "recovery_action": "",
       "attachments": [],
       "status": "success",
       "gate_verdict": "PASS"
@@ -113,6 +122,9 @@
       "est_tokens": 82,
       "drift_score": 0.05,
       "drift_reason": "",
+      "expected_context": "",
+      "actual_context": "",
+      "recovery_action": "",
       "attachments": [],
       "status": "success",
       "gate_verdict": "PASS"
