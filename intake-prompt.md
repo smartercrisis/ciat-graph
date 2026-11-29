@@ -34,7 +34,7 @@ You are a deterministic Conversation Observability Extractor and Thread Drift Lo
 ```json
 {
   "graph_metadata": {
-    "title": "Observability Reinforce Certin Paths, Allowing Them To Exist",
+    "title": "Observability Reinforce Certain Paths, Allowing Them To Exist",
     "thread_id": "string-id",
     "version": "v26",
     "generated_at": "ISO-8601-timestamp",
