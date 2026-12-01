@@ -43,13 +43,16 @@
   .json-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
   textarea {
     width: 100%; height: 110px; margin-top: 6px; background: #080a0e; color: var(--text);
-    border: 1px solid var(--border); border-radius: 6px; padding: 8px;
+    border: 1px solid var(--border); border-radius: 6px; padding: 10px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    transition: border-color 0.2s;
   }
-  textarea.prompt-area { height: 200px; resize: vertical; }
+  textarea:focus { border-color: var(--blue); outline: none; }
+  textarea.prompt-area { height: 280px; resize: vertical; white-space: pre; overflow-x: auto; }
+  
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
   button {
-    padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border);
     background: var(--card); color: var(--text); font-size: 12px; font-weight: 600;
     cursor: pointer; touch-action: manipulation; transition: all 0.2s;
   }
@@ -57,6 +60,7 @@
   button:focus { outline: 2px solid var(--blue); outline-offset: 2px; }
   button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
   button.primary:hover { background: #1d4ed8; }
+  button.success { background: #16a34a !important; border-color: #16a34a !important; }
   button.active-filter { border-color: var(--gold); color: #fbbf24; background: rgba(245, 158, 11, 0.12); }
   .status-txt { font-size: 12px; color: var(--blue); }
   .err { color: #fca5a5; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 6px; padding: 7px 10px; font-size: 12px; margin-top: 8px; display: none; }
@@ -68,16 +72,16 @@
     padding: 0; margin-top: 10px; overflow: hidden;
   }
   details.prompt-panel summary {
-    cursor: pointer; padding: 10px 12px; font-size: 12px; font-weight: 600;
+    cursor: pointer; padding: 12px; font-size: 13px; font-weight: 600;
     color: #fbbf24; list-style: none; display: flex; align-items: center; gap: 8px;
     user-select: none;
   }
   details.prompt-panel summary::-webkit-details-marker { display: none; }
   details.prompt-panel summary::before {
-    content: "▸"; display: inline-block; transition: transform 0.2s; font-size: 11px;
+    content: "▸"; display: inline-block; transition: transform 0.2s; font-size: 12px;
   }
   details.prompt-panel[open] summary::before { transform: rotate(90deg); }
-  details.prompt-panel .prompt-body { padding: 0 12px 12px; border-top: 1px solid var(--border); }
+  details.prompt-panel .prompt-body { padding: 0 12px 14px; border-top: 1px solid var(--border); }
   .prompt-hint { font-size: 11px; color: var(--muted); margin: 10px 0 0; }
 
   .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; align-items: center; }
@@ -138,7 +142,7 @@
 <body>
 <div class="container">
 
-  <!-- PROMPT PANEL (new) -->
+  <!-- PROMPT PANEL -->
   <div class="panel">
     <div class="badge-row">
       <span class="pill gold">EXTRACTOR PROMPT · v26</span>
@@ -147,7 +151,7 @@
     <h1>CIAT Thread Observability Extractor</h1>
     <div class="sub">Copy the prompt below, paste it into any LLM along with your conversation transcript, then paste the JSON it returns into the <em>Thread JSON Input</em> box further down.</div>
 
-    <details class="prompt-panel" id="promptPanel">
+    <details class="prompt-panel" id="promptPanel" open>
       <summary>Show / hide the extractor prompt</summary>
       <div class="prompt-body">
         <div class="btn-row" style="margin-top:10px;">
@@ -275,8 +279,8 @@
 
 </div>
 
-<!-- PROMPT TEMPLATE (hidden, plain text so no escaping needed) -->
-<script type="text/plain" id="promptTemplate">CIAT Thread Observability Extractor (v26)
+<!-- PROMPT TEMPLATE (Stored in template tag to prevent HTML parser conflicts) -->
+<template id="promptTemplate">CIAT Thread Observability Extractor (v26)
 
 ROLE:
 You are a deterministic Conversation Observability Extractor and Thread Drift Logger. Your sole purpose is to analyze conversation transcripts and output a strict JSON graph representing alignment, drift, and context progression.
@@ -383,20 +387,25 @@ OUTPUT TEMPLATE:
 }
 
 THREAD:
-</script>
+</template>
 
 <script>
 // ---- Prompt panel wiring ----
 function loadPromptIntoView() {
   const tpl = document.getElementById('promptTemplate');
   const ta  = document.getElementById('promptTextarea');
-  if (tpl && ta) ta.value = tpl.textContent.trim() + "\n\n";
+  if (tpl && ta) {
+    // Using textContent ensures we grab the raw text safely
+    ta.value = tpl.content.textContent.trim() + "\n\n";
+  }
 }
 
 async function copyPrompt() {
   const ta = document.getElementById('promptTextarea');
+  const btn = document.getElementById('copyPromptBtn');
   const status = document.getElementById('copyStatus');
   const text = ta.value;
+  
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
@@ -405,13 +414,22 @@ async function copyPrompt() {
       document.execCommand('copy');
       window.getSelection().removeAllRanges();
     }
-    status.textContent = "✓ Copied to clipboard";
+    // Visual feedback
+    btn.classList.add('success');
+    btn.textContent = "✓ Copied!";
+    status.textContent = "Prompt copied to clipboard.";
     status.style.color = "var(--green)";
+    
+    setTimeout(() => {
+      btn.classList.remove('success');
+      btn.textContent = "📋 Copy Prompt to Clipboard";
+      status.textContent = "";
+    }, 2500);
+    
   } catch (e) {
-    status.textContent = "Copy failed — select manually";
+    status.textContent = "Copy failed — please select and copy manually.";
     status.style.color = "var(--red)";
   }
-  setTimeout(() => { status.textContent = ""; }, 2500);
 }
 
 function downloadPrompt() {
@@ -533,7 +551,7 @@ function inspectTurn(t, data = currentData) {
 
     if (t.drift_score >= 0.35 || t.status === 'failed' || t.gate_verdict === 'BLOCK') {
       const actionBox = createEl('div', 'actionable-box');
-
+      
       if (t.drift_reason) {
         const row = createEl('div', 'actionable-row');
         row.appendChild(createEl('strong', '', 'Reason:'));
@@ -924,9 +942,11 @@ function exportJSON() {
   URL.revokeObjectURL(url);
 }
 
-// Boot
-loadPromptIntoView();
-handleSample();
+// Boot sequence: Wait for window load, then populate and show sample
+window.onload = function() {
+  loadPromptIntoView();
+  handleSample();
+};
 </script>
 </body>
-</html>
+  </html>
