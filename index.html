@@ -93,9 +93,13 @@
 
   .graph-box { background: #080a0e; border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-top: 8px; position: relative; overflow: hidden; }
   svg { width: 100%; height: auto; max-height: 620px; display: block; transition: transform 0.3s; }
-  .svg-lbl { font-size: 10.5px; fill: #cbd5e1; cursor: pointer; transition: fill 0.2s; }
+  
+  /* INCREASED SVG TEXT SIZES */
+  .svg-lbl { font-size: 13px; fill: #e5e7eb; cursor: pointer; transition: fill 0.2s; font-weight: 500; }
   .svg-lbl:hover { fill: #fff; text-decoration: underline; }
-  .svg-num { font-size: 10px; fill: #94a3b8; pointer-events: none; }
+  .svg-num { font-size: 13px; fill: #cbd5e1; pointer-events: none; font-weight: 600; }
+  .svg-center-lbl { font-size: 16px; fill: #fbbf24; font-weight: 700; }
+  .svg-center-sub { font-size: 13px; fill: #94a3b8; }
 
   .empty-state { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 14px; }
 
@@ -104,6 +108,19 @@
   .legend-card strong { display: block; color: var(--text); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 
+  /* STICKY TELEMETRY INSPECTOR */
+  .sticky-inspector {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  
   .telemetry-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .inspector-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 11px; margin-top: 8px; font-size: 13px; }
 
@@ -195,6 +212,21 @@
     </div>
   </div>
 
+  <!-- STICKY INSPECTOR (Moved above graph) -->
+  <div class="sticky-inspector" id="inspectorPanel">
+    <div class="telemetry-header">
+      <div>
+        <div class="section-label" style="margin:0;">Node Inspector</div>
+        <strong style="font-size:17px;" id="inspectorHeading">Selected Node / Turn</strong>
+      </div>
+      <span class="pill blue" id="turnCounterBadge">0 Turns</span>
+    </div>
+
+    <div class="inspector-box" id="inspectorBox">
+      Tap any turn node, inner node, or outer label on the graph to inspect its summary, alignment status, and actionable recovery steps.
+    </div>
+  </div>
+
   <div class="panel" id="graphPanel">
     <div class="controls-row">
       <input type="text" id="searchInput" placeholder="Search turns/labels..." oninput="applyFilters()" />
@@ -254,18 +286,8 @@
 
   <div class="panel">
     <div class="telemetry-header">
-      <div>
-        <div class="section-label" style="margin:0;">Thread Telemetry</div>
-        <strong style="font-size:17px;" id="inspectorHeading">Selected Node / Turn</strong>
-      </div>
-      <span class="pill blue" id="turnCounterBadge">0 Turns</span>
+      <span class="section-label" style="margin:0;">Decisions, Gates &amp; Drift Log</span>
     </div>
-
-    <div class="inspector-box" id="inspectorBox">
-      Tap any turn node, inner node, or outer label on the graph to inspect its summary, alignment status, and actionable recovery steps.
-    </div>
-
-    <div class="section-label">Decisions, Gates &amp; Drift Log</div>
     <div class="telemetry-list" id="telemetryList"></div>
   </div>
 
@@ -395,7 +417,6 @@ function loadPromptIntoView() {
   const tpl = document.getElementById('promptTemplate');
   const ta  = document.getElementById('promptTextarea');
   if (tpl && ta) {
-    // Using textContent ensures we grab the raw text safely
     ta.value = tpl.content.textContent.trim() + "\n\n";
   }
 }
@@ -414,7 +435,6 @@ async function copyPrompt() {
       document.execCommand('copy');
       window.getSelection().removeAllRanges();
     }
-    // Visual feedback
     btn.classList.add('success');
     btn.textContent = "✓ Copied!";
     status.textContent = "Prompt copied to clipboard.";
@@ -641,7 +661,11 @@ function renderTimeline(turns) {
     const text = createEl('div', `timeline-text ${isDrifted(t) ? 'drift-crossed' : ''}`, t.summary);
     content.appendChild(text);
     item.appendChild(content);
-    item.onclick = () => inspectTurn(t);
+    item.onclick = () => {
+      inspectTurn(t);
+      // Scroll to inspector panel on mobile
+      document.getElementById('inspectorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
     list.appendChild(item);
   });
 }
@@ -732,16 +756,22 @@ function drawDashboard(data) {
     ...driftedTurns.map(t => ({
       title: `Turn #${t.turn_index} Drift: ${t.summary || ""}`,
       meta: `Turn ${t.turn_index} · ${t.actor || "agent"} · drift=${t.drift_score || "high"}`,
-      status: "DRIFTED", cls: "red", fn: () => inspectTurn(t)
+      status: "DRIFTED", cls: "red", fn: () => {
+        inspectTurn(t);
+        document.getElementById('inspectorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     })),
     ...anns.filter(a => a.category !== "topic").map(a => ({
       title: a.label || "", meta: `Turn ${a.turn_index || "?"} · ${a.category || "item"}`,
       status: (a.status || "open").toUpperCase(),
       cls: (a.status === "accepted" || a.status === "passed") ? "green" : ((a.status === "rejected" || a.status === "blocked") ? "red" : "gold"),
-      fn: () => showInspector(`${(a.category || "ITEM").toUpperCase()}: ${a.label || ""}`, (box) => {
-        box.appendChild(createEl('span', 'pill', a.status || "open"));
-        box.appendChild(createEl('span', 'pill', `Turn #${a.turn_index || "?"}`));
-      })
+      fn: () => {
+        showInspector(`${(a.category || "ITEM").toUpperCase()}: ${a.label || ""}`, (box) => {
+          box.appendChild(createEl('span', 'pill', a.status || "open"));
+          box.appendChild(createEl('span', 'pill', `Turn #${a.turn_index || "?"}`));
+        });
+        document.getElementById('inspectorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }))
   ];
   logItems.forEach(item => {
@@ -758,14 +788,18 @@ function drawDashboard(data) {
   renderTimeline(turns);
 
   svg.innerHTML = "";
-  const cx = 430, cy = 430, baseR = 230, driftRingR = 285, outerLabelR = 322;
+  // Adjusted viewBox to give more padding for text, and enlarged text classes
+  svg.setAttribute("viewBox", "0 0 900 900");
+  const cx = 450, cy = 450, baseR = 220, driftRingR = 280, outerLabelR = 320;
+  
   svg.appendChild(mkSvg("circle", { cx, cy, r: baseR, fill: "none", stroke: "#263244", "stroke-width": 2 }));
   svg.appendChild(mkSvg("circle", { cx, cy, r: driftRingR, fill: "none", stroke: "#ef4444", "stroke-opacity": 0.28, "stroke-width": 1.2, "stroke-dasharray": "4 6" }));
-  svg.appendChild(mkSvg("circle", { cx, cy, r: 44, fill: "#11151c", stroke: "#232a36", "stroke-width": 1.5 }));
-  const cTop = mkSvg("text", { x: cx, y: cy - 6, "text-anchor": "middle", fill: "#fbbf24", "font-size": 12, "font-weight": 700 });
+  
+  svg.appendChild(mkSvg("circle", { cx, cy, r: 48, fill: "#11151c", stroke: "#232a36", "stroke-width": 1.5 }));
+  const cTop = mkSvg("text", { x: cx, y: cy - 6, "text-anchor": "middle", class: "svg-center-lbl" });
   cTop.textContent = "~" + totalEstTokens + " tok";
   svg.appendChild(cTop);
-  const cBot = mkSvg("text", { x: cx, y: cy + 11, "text-anchor": "middle", fill: "#94a3b8", "font-size": 10 });
+  const cBot = mkSvg("text", { x: cx, y: cy + 14, "text-anchor": "middle", class: "svg-center-sub" });
   cBot.textContent = totalWords + " words";
   svg.appendChild(cBot);
 
@@ -808,21 +842,25 @@ function drawDashboard(data) {
       svg.appendChild(mkSvg("circle", { cx: x, cy: y, r: 12, fill: "none", stroke: "#22c55e", "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
     }
     const c = mkSvg("circle", {
-      cx: x, cy: y, r: isSelected ? 10 : 7.5,
+      cx: x, cy: y, r: isSelected ? 12 : 8.5,
       fill: drifted ? "#ef4444" : (dismissedDriftSet.has(t.turn_index) ? "#22c55e" : (t.actor === "human" ? "#38bdf8" : "#0a0c10")),
       stroke: isSelected ? "#fbbf24" : (drifted ? "#fca5a5" : (dismissedDriftSet.has(t.turn_index) ? "#4ade80" : "#38bdf8")),
-      "stroke-width": isSelected ? 3 : 2.2,
+      "stroke-width": isSelected ? 3.5 : 2.5,
       style: "cursor:pointer; transition: all 0.2s;",
       tabindex: "0",
       role: "button",
       "aria-label": `Turn ${t.turn_index}`
     });
-    c.addEventListener("click", () => inspectTurn(t));
+    c.addEventListener("click", () => {
+      inspectTurn(t);
+      document.getElementById('inspectorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     c.addEventListener("keydown", (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspectTurn(t); } });
-    c.addEventListener("mouseover", () => c.setAttribute("r", isSelected ? "12" : "9.5"));
-    c.addEventListener("mouseout", () => c.setAttribute("r", isSelected ? "10" : "7.5"));
+    c.addEventListener("mouseover", () => c.setAttribute("r", isSelected ? "14" : "10.5"));
+    c.addEventListener("mouseout", () => c.setAttribute("r", isSelected ? "12" : "8.5"));
     svg.appendChild(c);
-    const pNum = polar(cx, cy, baseR - 18, deg);
+    
+    const pNum = polar(cx, cy, baseR - 20, deg);
     const num = mkSvg("text", { x: pNum.x, y: pNum.y, "text-anchor": "middle", "dominant-baseline": "middle", class: "svg-num" });
     num.textContent = t.turn_index;
     svg.appendChild(num);
@@ -831,34 +869,41 @@ function drawDashboard(data) {
   innerNodes.forEach(n => {
     const p = innerCoords[n.node_id];
     const isTool = n.node_type === "tool_call" || n.node_type === "gate_check" || n.node_type === "file";
-    const dot = mkSvg("circle", { cx: p.x, cy: p.y, r: 5.5, fill: isTool ? "#f59e0b" : "#38bdf8", style: "cursor:pointer", tabindex: "0", role: "button" });
-    dot.addEventListener("click", () => showInspector(`Inner Node: ${n.label || n.node_id}`, (box) => {
-      box.appendChild(createEl('span', 'pill gold', n.node_type || "node"));
-    }));
+    const dot = mkSvg("circle", { cx: p.x, cy: p.y, r: 7, fill: isTool ? "#f59e0b" : "#38bdf8", style: "cursor:pointer", tabindex: "0", role: "button" });
+    dot.addEventListener("click", () => {
+      showInspector(`Inner Node: ${n.label || n.node_id}`, (box) => {
+        box.appendChild(createEl('span', 'pill gold', n.node_type || "node"));
+      });
+      document.getElementById('inspectorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     svg.appendChild(dot);
   });
 
   anns.filter(a => activeLayers.has(a.category)).forEach((a, i) => {
     const rt = turns.find(t => t.turn_index === a.turn_index);
     const deg = rt && typeof rt.angle_deg === "number" ? rt.angle_deg : ((i * 360 / Math.max(1, anns.length)) % 360);
-    const p = polar(cx, cy, outerLabelR + (i % 2) * 20, deg);
+    const p = polar(cx, cy, outerLabelR + (i % 2) * 25, deg);
     const col = a.category === "decision" ? "#22c55e" : (a.category === "gate" ? "#facc15" : (a.category === "question" ? "#c084fc" : "#fb923c"));
     const group = mkSvg("g", { style: "cursor:pointer", tabindex: "0", role: "button", "aria-label": `${a.category}: ${a.label}` });
-    const mkDot = mkSvg("circle", { cx: p.x, cy: p.y, r: 5, fill: col });
+    const mkDot = mkSvg("circle", { cx: p.x, cy: p.y, r: 6, fill: col });
     group.appendChild(mkDot);
     const anchor = (deg > 0 && deg < 180) ? "start" : "end";
-    const dx = anchor === "start" ? 9 : -9;
-    const lbl = mkSvg("text", { x: p.x + dx, y: p.y + 3, "text-anchor": anchor, class: "svg-lbl" });
-    const displayLabel = (a.label || "").length > 20 ? (a.label || "").substring(0, 18) + "..." : (a.label || "");
+    const dx = anchor === "start" ? 11 : -11;
+    const lbl = mkSvg("text", { x: p.x + dx, y: p.y + 4, "text-anchor": anchor, class: "svg-lbl" });
+    // Truncate long labels to fit better
+    const displayLabel = (a.label || "").length > 28 ? (a.label || "").substring(0, 26) + "..." : (a.label || "");
     lbl.textContent = displayLabel;
     const title = mkSvg("title", {});
     title.textContent = a.label || "";
     lbl.appendChild(title);
     group.appendChild(lbl);
-    group.onclick = () => showInspector(`${(a.category || "ITEM").toUpperCase()}: ${a.label || ""}`, (box) => {
-      box.appendChild(createEl('span', 'pill', a.status || "open"));
-      box.appendChild(createEl('span', 'pill', `Turn #${a.turn_index || "?"}`));
-    });
+    group.onclick = () => {
+      showInspector(`${(a.category || "ITEM").toUpperCase()}: ${a.label || ""}`, (box) => {
+        box.appendChild(createEl('span', 'pill', a.status || "open"));
+        box.appendChild(createEl('span', 'pill', `Turn #${a.turn_index || "?"}`));
+      });
+      document.getElementById('inspectorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
     svg.appendChild(group);
   });
 }
@@ -949,4 +994,4 @@ window.onload = function() {
 };
 </script>
 </body>
-  </html>
+</html>
