@@ -66,7 +66,6 @@
   .err { color: #fca5a5; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 6px; padding: 7px 10px; font-size: 12px; margin-top: 8px; display: none; }
   .err.show { display: block; }
 
-  /* PROMPT PANEL */
   details.prompt-panel {
     background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
     padding: 0; margin-top: 10px; overflow: hidden;
@@ -92,14 +91,14 @@
   .controls-row input:focus, .controls-row select:focus { border-color: var(--blue); }
 
   .graph-box { background: #080a0e; border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-top: 8px; position: relative; overflow: hidden; }
-  svg { width: 100%; height: auto; max-height: 620px; display: block; transition: transform 0.3s; }
+  svg { width: 100%; height: auto; max-height: 800px; display: block; transition: transform 0.3s; }
   
-  /* INCREASED SVG TEXT SIZES */
-  .svg-lbl { font-size: 13px; fill: #e5e7eb; cursor: pointer; transition: fill 0.2s; font-weight: 500; }
+  /* RADICALLY INCREASED SVG TEXT SIZES */
+  .svg-lbl { font-size: 15px; fill: #e5e7eb; cursor: pointer; transition: fill 0.2s; font-weight: 600; }
   .svg-lbl:hover { fill: #fff; text-decoration: underline; }
-  .svg-num { font-size: 13px; fill: #cbd5e1; pointer-events: none; font-weight: 600; }
-  .svg-center-lbl { font-size: 16px; fill: #fbbf24; font-weight: 700; }
-  .svg-center-sub { font-size: 13px; fill: #94a3b8; }
+  .svg-num { font-size: 15px; fill: #cbd5e1; pointer-events: none; font-weight: bold; }
+  .svg-center-lbl { font-size: 20px; fill: #fbbf24; font-weight: 800; }
+  .svg-center-sub { font-size: 16px; fill: #94a3b8; font-weight: 600; }
 
   .empty-state { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 14px; }
 
@@ -260,7 +259,7 @@
       <div id="emptyState" class="empty-state">
         No data loaded. Click <strong>Load Sample</strong> above or paste JSON to begin.
       </div>
-      <svg id="canvas" viewBox="0 0 860 860" style="display:none;"></svg>
+      <svg id="canvas" viewBox="0 0 1000 1000" style="display:none;"></svg>
     </div>
 
     <div class="legend-grid">
@@ -788,18 +787,18 @@ function drawDashboard(data) {
   renderTimeline(turns);
 
   svg.innerHTML = "";
-  // Adjusted viewBox to give more padding for text, and enlarged text classes
-  svg.setAttribute("viewBox", "0 0 900 900");
-  const cx = 450, cy = 450, baseR = 220, driftRingR = 280, outerLabelR = 320;
+  // Increased SVG viewbox and radii to accommodate larger text
+  svg.setAttribute("viewBox", "0 0 1000 1000");
+  const cx = 500, cy = 500, baseR = 240, driftRingR = 310, outerLabelR = 360;
   
   svg.appendChild(mkSvg("circle", { cx, cy, r: baseR, fill: "none", stroke: "#263244", "stroke-width": 2 }));
-  svg.appendChild(mkSvg("circle", { cx, cy, r: driftRingR, fill: "none", stroke: "#ef4444", "stroke-opacity": 0.28, "stroke-width": 1.2, "stroke-dasharray": "4 6" }));
+  svg.appendChild(mkSvg("circle", { cx, cy, r: driftRingR, fill: "none", stroke: "#ef4444", "stroke-opacity": 0.28, "stroke-width": 1.5, "stroke-dasharray": "5 7" }));
   
-  svg.appendChild(mkSvg("circle", { cx, cy, r: 48, fill: "#11151c", stroke: "#232a36", "stroke-width": 1.5 }));
+  svg.appendChild(mkSvg("circle", { cx, cy, r: 55, fill: "#11151c", stroke: "#232a36", "stroke-width": 2 }));
   const cTop = mkSvg("text", { x: cx, y: cy - 6, "text-anchor": "middle", class: "svg-center-lbl" });
   cTop.textContent = "~" + totalEstTokens + " tok";
   svg.appendChild(cTop);
-  const cBot = mkSvg("text", { x: cx, y: cy + 14, "text-anchor": "middle", class: "svg-center-sub" });
+  const cBot = mkSvg("text", { x: cx, y: cy + 16, "text-anchor": "middle", class: "svg-center-sub" });
   cBot.textContent = totalWords + " words";
   svg.appendChild(cBot);
 
@@ -809,7 +808,7 @@ function drawDashboard(data) {
     const deg = typeof t.angle_deg === "number" ? t.angle_deg : (215 + i * (290 / Math.max(1, turns.length - 1)));
     const drift = isDrifted(t);
     const score = Math.min(1, Math.max(0, Number(t.drift_score) || (drift ? 0.75 : 0)));
-    const rUse = drift ? baseR + 28 + Math.round(score * 30) : baseR;
+    const rUse = drift ? baseR + 30 + Math.round(score * 35) : baseR;
     turnCoords["turn_" + t.turn_index] = { ...polar(cx, cy, rUse, deg), deg, baseR, rUse, drifted: drift };
   });
   innerNodes.forEach(n => {
@@ -825,7 +824,7 @@ function drawDashboard(data) {
         fill: "none",
         stroke: ch.status === "failed" ? "#ef4444" : (ch.relation === "invoked_tool" ? "#f59e0b" : "#38bdf8"),
         "stroke-opacity": ch.status === "failed" ? 0.85 : 0.45,
-        "stroke-width": ch.status === "failed" ? 2 : 1.3
+        "stroke-width": ch.status === "failed" ? 2.5 : 1.8
       }));
     }
   });
@@ -836,16 +835,16 @@ function drawDashboard(data) {
     const isSelected = selectedTurnIndex === t.turn_index;
     if (drifted) {
       const p0 = polar(cx, cy, baseR, deg);
-      svg.appendChild(mkSvg("line", { x1: p0.x, y1: p0.y, x2: x, y2: y, stroke: "#ef4444", "stroke-width": 2.2, "stroke-dasharray": "3 2" }));
-      svg.appendChild(mkSvg("circle", { cx: x, cy: y, r: 15, fill: "rgba(239,68,68,0.16)", stroke: "#ef4444", "stroke-width": 1 }));
+      svg.appendChild(mkSvg("line", { x1: p0.x, y1: p0.y, x2: x, y2: y, stroke: "#ef4444", "stroke-width": 2.5, "stroke-dasharray": "4 3" }));
+      svg.appendChild(mkSvg("circle", { cx: x, cy: y, r: 18, fill: "rgba(239,68,68,0.16)", stroke: "#ef4444", "stroke-width": 1.5 }));
     } else if (dismissedDriftSet.has(t.turn_index)) {
-      svg.appendChild(mkSvg("circle", { cx: x, cy: y, r: 12, fill: "none", stroke: "#22c55e", "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
+      svg.appendChild(mkSvg("circle", { cx: x, cy: y, r: 15, fill: "none", stroke: "#22c55e", "stroke-width": 2, "stroke-dasharray": "4 3" }));
     }
     const c = mkSvg("circle", {
-      cx: x, cy: y, r: isSelected ? 12 : 8.5,
+      cx: x, cy: y, r: isSelected ? 14 : 10,
       fill: drifted ? "#ef4444" : (dismissedDriftSet.has(t.turn_index) ? "#22c55e" : (t.actor === "human" ? "#38bdf8" : "#0a0c10")),
       stroke: isSelected ? "#fbbf24" : (drifted ? "#fca5a5" : (dismissedDriftSet.has(t.turn_index) ? "#4ade80" : "#38bdf8")),
-      "stroke-width": isSelected ? 3.5 : 2.5,
+      "stroke-width": isSelected ? 4 : 3,
       style: "cursor:pointer; transition: all 0.2s;",
       tabindex: "0",
       role: "button",
@@ -856,11 +855,11 @@ function drawDashboard(data) {
       document.getElementById('inspectorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     c.addEventListener("keydown", (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspectTurn(t); } });
-    c.addEventListener("mouseover", () => c.setAttribute("r", isSelected ? "14" : "10.5"));
-    c.addEventListener("mouseout", () => c.setAttribute("r", isSelected ? "12" : "8.5"));
+    c.addEventListener("mouseover", () => c.setAttribute("r", isSelected ? "16" : "12"));
+    c.addEventListener("mouseout", () => c.setAttribute("r", isSelected ? "14" : "10"));
     svg.appendChild(c);
     
-    const pNum = polar(cx, cy, baseR - 20, deg);
+    const pNum = polar(cx, cy, baseR - 22, deg);
     const num = mkSvg("text", { x: pNum.x, y: pNum.y, "text-anchor": "middle", "dominant-baseline": "middle", class: "svg-num" });
     num.textContent = t.turn_index;
     svg.appendChild(num);
@@ -869,7 +868,7 @@ function drawDashboard(data) {
   innerNodes.forEach(n => {
     const p = innerCoords[n.node_id];
     const isTool = n.node_type === "tool_call" || n.node_type === "gate_check" || n.node_type === "file";
-    const dot = mkSvg("circle", { cx: p.x, cy: p.y, r: 7, fill: isTool ? "#f59e0b" : "#38bdf8", style: "cursor:pointer", tabindex: "0", role: "button" });
+    const dot = mkSvg("circle", { cx: p.x, cy: p.y, r: 8, fill: isTool ? "#f59e0b" : "#38bdf8", style: "cursor:pointer", tabindex: "0", role: "button" });
     dot.addEventListener("click", () => {
       showInspector(`Inner Node: ${n.label || n.node_id}`, (box) => {
         box.appendChild(createEl('span', 'pill gold', n.node_type || "node"));
@@ -882,16 +881,16 @@ function drawDashboard(data) {
   anns.filter(a => activeLayers.has(a.category)).forEach((a, i) => {
     const rt = turns.find(t => t.turn_index === a.turn_index);
     const deg = rt && typeof rt.angle_deg === "number" ? rt.angle_deg : ((i * 360 / Math.max(1, anns.length)) % 360);
-    const p = polar(cx, cy, outerLabelR + (i % 2) * 25, deg);
+    const p = polar(cx, cy, outerLabelR + (i % 2) * 30, deg);
     const col = a.category === "decision" ? "#22c55e" : (a.category === "gate" ? "#facc15" : (a.category === "question" ? "#c084fc" : "#fb923c"));
     const group = mkSvg("g", { style: "cursor:pointer", tabindex: "0", role: "button", "aria-label": `${a.category}: ${a.label}` });
-    const mkDot = mkSvg("circle", { cx: p.x, cy: p.y, r: 6, fill: col });
+    const mkDot = mkSvg("circle", { cx: p.x, cy: p.y, r: 7, fill: col });
     group.appendChild(mkDot);
     const anchor = (deg > 0 && deg < 180) ? "start" : "end";
-    const dx = anchor === "start" ? 11 : -11;
-    const lbl = mkSvg("text", { x: p.x + dx, y: p.y + 4, "text-anchor": anchor, class: "svg-lbl" });
-    // Truncate long labels to fit better
-    const displayLabel = (a.label || "").length > 28 ? (a.label || "").substring(0, 26) + "..." : (a.label || "");
+    const dx = anchor === "start" ? 14 : -14;
+    const lbl = mkSvg("text", { x: p.x + dx, y: p.y + 5, "text-anchor": anchor, class: "svg-lbl" });
+    // Increase truncation limit slightly for larger text
+    const displayLabel = (a.label || "").length > 30 ? (a.label || "").substring(0, 28) + "..." : (a.label || "");
     lbl.textContent = displayLabel;
     const title = mkSvg("title", {});
     title.textContent = a.label || "";
