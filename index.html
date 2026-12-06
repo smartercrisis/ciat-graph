@@ -49,7 +49,7 @@
   }
   textarea:focus { border-color: var(--blue); outline: none; }
   textarea.prompt-area { height: 280px; resize: vertical; white-space: pre; overflow-x: auto; }
-  
+
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
   button {
     padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border);
@@ -92,8 +92,7 @@
 
   .graph-box { background: #080a0e; border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-top: 8px; position: relative; overflow: hidden; }
   svg { width: 100%; height: auto; max-height: 800px; display: block; transition: transform 0.3s; }
-  
-  /* RADICALLY INCREASED SVG TEXT SIZES */
+
   .svg-lbl { font-size: 15px; fill: #e5e7eb; cursor: pointer; transition: fill 0.2s; font-weight: 600; }
   .svg-lbl:hover { fill: #fff; text-decoration: underline; }
   .svg-num { font-size: 15px; fill: #cbd5e1; pointer-events: none; font-weight: bold; }
@@ -107,7 +106,6 @@
   .legend-card strong { display: block; color: var(--text); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 
-  /* STICKY TELEMETRY INSPECTOR */
   .sticky-inspector {
     position: sticky;
     top: 0;
@@ -119,7 +117,7 @@
     margin-bottom: 12px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
   }
-  
+
   .telemetry-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .inspector-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 11px; margin-top: 8px; font-size: 13px; }
 
@@ -162,7 +160,7 @@
   <div class="panel">
     <div class="badge-row">
       <span class="pill gold">EXTRACTOR PROMPT · v26</span>
-      <span class="pill blue">copy & paste into your LLM</span>
+      <span class="pill blue">copy &amp; paste into your LLM</span>
     </div>
     <h1>CIAT Thread Observability Extractor</h1>
     <div class="sub">Copy the prompt below, paste it into any LLM along with your conversation transcript, then paste the JSON it returns into the <em>Thread JSON Input</em> box further down.</div>
@@ -211,7 +209,7 @@
     </div>
   </div>
 
-  <!-- STICKY INSPECTOR (Moved above graph) -->
+  <!-- STICKY INSPECTOR -->
   <div class="sticky-inspector" id="inspectorPanel">
     <div class="telemetry-header">
       <div>
@@ -300,8 +298,8 @@
 
 </div>
 
-<!-- PROMPT TEMPLATE (Stored in template tag to prevent HTML parser conflicts) -->
-<template id="promptTemplate">CIAT Thread Observability Extractor (v26)
+<script>
+const EXTRACTOR_PROMPT_V26 = `CIAT Thread Observability Extractor (v26)
 
 ROLE:
 You are a deterministic Conversation Observability Extractor and Thread Drift Logger. Your sole purpose is to analyze conversation transcripts and output a strict JSON graph representing alignment, drift, and context progression.
@@ -330,7 +328,7 @@ EXTRACTION & DRIFT RULES:
 
 5. OUTER ANNOTATIONS: Populate outer_annotations for every topic, decision, gate, and question across the thread. Use only these statuses: accepted, accepted_by_default, rejected, deferred, open, reduced, blocked, passed. Keep labels under 80 characters.
 
-6. STRICT OUTPUT FORMAT: Output ONLY raw, valid JSON matching the exact structure below. Do NOT include markdown fences (```json), do NOT include any commentary before or after the JSON.
+6. STRICT OUTPUT FORMAT: Output ONLY raw, valid JSON matching the exact structure below. Do NOT include markdown fences (\`\`\`json), do NOT include any commentary before or after the JSON.
 
 OUTPUT TEMPLATE:
 {
@@ -408,15 +406,12 @@ OUTPUT TEMPLATE:
 }
 
 THREAD:
-</template>
+`;
 
-<script>
-// ---- Prompt panel wiring ----
 function loadPromptIntoView() {
-  const tpl = document.getElementById('promptTemplate');
-  const ta  = document.getElementById('promptTextarea');
-  if (tpl && ta) {
-    ta.value = tpl.content.textContent.trim() + "\n\n";
+  const ta = document.getElementById('promptTextarea');
+  if (ta) {
+    ta.value = EXTRACTOR_PROMPT_V26;
   }
 }
 
@@ -425,7 +420,7 @@ async function copyPrompt() {
   const btn = document.getElementById('copyPromptBtn');
   const status = document.getElementById('copyStatus');
   const text = ta.value;
-  
+
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
@@ -438,13 +433,12 @@ async function copyPrompt() {
     btn.textContent = "✓ Copied!";
     status.textContent = "Prompt copied to clipboard.";
     status.style.color = "var(--green)";
-    
+
     setTimeout(() => {
       btn.classList.remove('success');
       btn.textContent = "📋 Copy Prompt to Clipboard";
       status.textContent = "";
     }, 2500);
-    
   } catch (e) {
     status.textContent = "Copy failed — please select and copy manually.";
     status.style.color = "var(--red)";
@@ -464,12 +458,6 @@ function downloadPrompt() {
   URL.revokeObjectURL(url);
 }
 
-// ---- Existing app code ----
-function safeText(text) {
-  const div = document.createElement('div');
-  div.textContent = text || "";
-  return div.innerHTML;
-}
 function createEl(tag, className, textContent = null) {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -570,7 +558,7 @@ function inspectTurn(t, data = currentData) {
 
     if (t.drift_score >= 0.35 || t.status === 'failed' || t.gate_verdict === 'BLOCK') {
       const actionBox = createEl('div', 'actionable-box');
-      
+
       if (t.drift_reason) {
         const row = createEl('div', 'actionable-row');
         row.appendChild(createEl('strong', '', 'Reason:'));
@@ -662,7 +650,6 @@ function renderTimeline(turns) {
     item.appendChild(content);
     item.onclick = () => {
       inspectTurn(t);
-      // Scroll to inspector panel on mobile
       document.getElementById('inspectorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     list.appendChild(item);
@@ -707,8 +694,8 @@ function drawDashboard(data) {
   document.getElementById("metaThread").textContent = "thread: " + (meta.thread_id || "-");
   document.getElementById("turnCounterBadge").textContent = turns.length + " Turns";
 
-  let totalWords = Number(m.total_words) || turns.reduce((acc, t) => acc + (Number(t.words) || countWords(t.summary)), 0);
-  let totalEstTokens = Number(m.est_tokens) || turns.reduce((acc, t) => acc + (Number(t.est_tokens) || Math.round((Number(t.words) || countWords(t.summary)) * 1.33)), 0);
+  const totalWords = Number(m.total_words) || turns.reduce((acc, t) => acc + (Number(t.words) || countWords(t.summary)), 0);
+  const totalEstTokens = Number(m.est_tokens) || turns.reduce((acc, t) => acc + (Number(t.est_tokens) || Math.round((Number(t.words) || countWords(t.summary)) * 1.33)), 0);
   const driftedTurns = turns.filter(isDrifted);
   const alignedTurns = turns.length - driftedTurns.length;
   const successRatio = turns.length ? Math.round((alignedTurns / turns.length) * 100) + "%" : "0%";
@@ -787,13 +774,12 @@ function drawDashboard(data) {
   renderTimeline(turns);
 
   svg.innerHTML = "";
-  // Increased SVG viewbox and radii to accommodate larger text
   svg.setAttribute("viewBox", "0 0 1000 1000");
   const cx = 500, cy = 500, baseR = 240, driftRingR = 310, outerLabelR = 360;
-  
+
   svg.appendChild(mkSvg("circle", { cx, cy, r: baseR, fill: "none", stroke: "#263244", "stroke-width": 2 }));
   svg.appendChild(mkSvg("circle", { cx, cy, r: driftRingR, fill: "none", stroke: "#ef4444", "stroke-opacity": 0.28, "stroke-width": 1.5, "stroke-dasharray": "5 7" }));
-  
+
   svg.appendChild(mkSvg("circle", { cx, cy, r: 55, fill: "#11151c", stroke: "#232a36", "stroke-width": 2 }));
   const cTop = mkSvg("text", { x: cx, y: cy - 6, "text-anchor": "middle", class: "svg-center-lbl" });
   cTop.textContent = "~" + totalEstTokens + " tok";
@@ -831,7 +817,7 @@ function drawDashboard(data) {
 
   turns.forEach(t => {
     const coords = turnCoords["turn_" + t.turn_index];
-    const { x, y, deg, baseR, rUse, drifted } = coords;
+    const { x, y, deg, baseR, drifted } = coords;
     const isSelected = selectedTurnIndex === t.turn_index;
     if (drifted) {
       const p0 = polar(cx, cy, baseR, deg);
@@ -854,11 +840,11 @@ function drawDashboard(data) {
       inspectTurn(t);
       document.getElementById('inspectorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-    c.addEventListener("keydown", (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspectTurn(t); } });
+    c.addEventListener("keydown", (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspectTurn(t); } });
     c.addEventListener("mouseover", () => c.setAttribute("r", isSelected ? "16" : "12"));
     c.addEventListener("mouseout", () => c.setAttribute("r", isSelected ? "14" : "10"));
     svg.appendChild(c);
-    
+
     const pNum = polar(cx, cy, baseR - 22, deg);
     const num = mkSvg("text", { x: pNum.x, y: pNum.y, "text-anchor": "middle", "dominant-baseline": "middle", class: "svg-num" });
     num.textContent = t.turn_index;
@@ -889,7 +875,6 @@ function drawDashboard(data) {
     const anchor = (deg > 0 && deg < 180) ? "start" : "end";
     const dx = anchor === "start" ? 14 : -14;
     const lbl = mkSvg("text", { x: p.x + dx, y: p.y + 5, "text-anchor": anchor, class: "svg-lbl" });
-    // Increase truncation limit slightly for larger text
     const displayLabel = (a.label || "").length > 30 ? (a.label || "").substring(0, 28) + "..." : (a.label || "");
     lbl.textContent = displayLabel;
     const title = mkSvg("title", {});
@@ -986,11 +971,17 @@ function exportJSON() {
   URL.revokeObjectURL(url);
 }
 
-// Boot sequence: Wait for window load, then populate and show sample
-window.onload = function() {
+function bootApp() {
   loadPromptIntoView();
   handleSample();
-};
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootApp);
+} else {
+  bootApp();
+}
+</script>
 <script>
   !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureEnabled getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatureEnrollment getActiveMatchingSurveys getNextSurveyStep onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
   posthog.init('phc_uA5UJyhYGzwXyuUsvtnpJfVLMhRFm4jiStGhq5UesWGJ', {
