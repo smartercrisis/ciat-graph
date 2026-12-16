@@ -1,26 +1,146 @@
-"turns": {
-  "type": "array",
-  "minItems": 1,
-  "items": {
-    "type": "object",
-    "required": ["turn_index", "actor", "summary", "angle_deg"],
-    "additionalProperties": true,
-    "properties": {
-      "turn_index": { "type": "integer", "minimum": 1 },
-      "actor": { "type": "string", "enum": ["human", "agent", "system"] },
-      "summary": { "type": "string", "maxLength": 140 },
-      "angle_deg": { "type": "number", "minimum": 0, "maximum": 360 },
-      "words": { "type": "integer", "minimum": 0 },
-      "est_tokens": { "type": "integer", "minimum": 0 },
-      "drift_score": { "type": "number", "minimum": 0, "maximum": 1 },
-      "drift_reason": { "type": "string" },
-      "expected_context": { "type": "string" },
-      "actual_context": { "type": "string" },
-      "recovery_action": { "type": "string" },
-      "reviewed": { "type": "boolean" },
-      "attachments": { "type": "array", "items": { "type": "string" } },
-      "status": { "type": "string", "enum": ["success", "failed", "skipped", "in_process"] },
-      "gate_verdict": { "type": "string", "enum": ["PASS", "HOLD", "BLOCK", "NONE"] }
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartercrisis.github.io/ciat-graph/schema.json",
+  "title": "CIAT Thread Graph v28",
+  "type": "object",
+  "required": ["graph_metadata", "summary_metrics", "turns", "inner_nodes", "chords", "outer_annotations"],
+  "properties": {
+    "graph_metadata": {
+      "type": "object",
+      "required": ["title", "thread_id", "version", "generated_at"],
+      "properties": {
+        "title": { "type": "string" },
+        "thread_id": { "type": "string" },
+        "version": { "type": "string" },
+        "generated_at": { "type": "string" },
+        "use_case": { "type": "string" },
+        "layout": {
+          "type": "object",
+          "properties": {
+            "start_angle_deg": { "type": "number" },
+            "end_angle_deg": { "type": "number" },
+            "theme": { "type": "string" }
+          }
+        }
+      }
+    },
+    "summary_metrics": {
+      "type": "object",
+      "properties": {
+        "total_turns": { "type": "number" },
+        "total_words": { "type": "number" },
+        "est_tokens": { "type": "number" },
+        "total_tool_calls": { "type": "number" },
+        "tool_names": { "type": "array", "items": { "type": "string" } },
+        "total_topics": { "type": "number" },
+        "topic_names": { "type": "array", "items": { "type": "string" } },
+        "total_decisions": { "type": "number" },
+        "total_questions": { "type": "number" },
+        "success_count": { "type": "number" },
+        "failed_count": { "type": "number" },
+        "skipped_count": { "type": "number" },
+        "in_process_count": { "type": "number" }
+      }
+    },
+    "turns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["turn_index", "actor", "summary", "status", "gate_verdict"],
+        "properties": {
+          "turn_index": { "type": "integer", "minimum": 1 },
+          "actor": { "type": "string", "enum": ["human", "agent"] },
+          "summary": { "type": "string" },
+          "excerpt": { "type": "string" },
+          "angle_deg": { "type": "number" },
+          "words": { "type": "number", "minimum": 0 },
+          "est_tokens": { "type": "number", "minimum": 0 },
+          "drift_score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "drift_type": {
+            "type": "string",
+            "enum": ["", "hallucination", "constraint_forget", "loop", "format_break", "sycophancy", "tool_misuse", "other"]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["", "low", "medium", "high", "critical"]
+          },
+          "drift_reason": { "type": "string" },
+          "expected_context": { "type": "string" },
+          "actual_context": { "type": "string" },
+          "recovery_action": { "type": "string" },
+          "resolved_at_turn": { "type": ["integer", "null"] },
+          "attachments": { "type": "array", "items": { "type": "string" } },
+          "status": { "type": "string", "enum": ["success", "failed", "blocked", "skipped"] },
+          "gate_verdict": { "type": "string", "enum": ["PASS", "HOLD", "BLOCK"] },
+          "review": {
+            "type": "object",
+            "properties": {
+              "reviewer": { "type": "string" },
+              "disposition": {
+                "type": "string",
+                "enum": ["pending", "confirmed", "false_positive", "needs_follow_up", "escalated", "resolved"]
+              },
+              "owner": { "type": "string" },
+              "severity": {
+                "type": "string",
+                "enum": ["", "low", "medium", "high", "critical"]
+              },
+              "follow_up_action": { "type": "string" },
+              "reviewed_at": { "type": "string" },
+              "notes": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "inner_nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["node_id", "node_type", "label"],
+        "properties": {
+          "node_id": { "type": "string" },
+          "node_type": {
+            "type": "string",
+            "enum": ["tool_call", "file", "gate_check", "system_anchor", "text"]
+          },
+          "label": { "type": "string" },
+          "radius_ratio": { "type": "number", "minimum": 0.34, "maximum": 0.86 },
+          "angle_deg": { "type": "number" },
+          "call_count": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "chords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source_id", "target_id", "relation", "status"],
+        "properties": {
+          "source_id": { "type": "string" },
+          "target_id": { "type": "string" },
+          "relation": { "type": "string" },
+          "status": { "type": "string", "enum": ["success", "failed"] }
+        }
+      }
+    },
+    "outer_annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["annotation_id", "category", "status", "label"],
+        "properties": {
+          "annotation_id": { "type": "string" },
+          "category": { "type": "string", "enum": ["topic", "decision", "gate", "question"] },
+          "status": {
+            "type": "string",
+            "enum": ["accepted", "accepted_by_default", "rejected", "deferred", "open", "reduced", "blocked", "passed"]
+          },
+          "label": { "type": "string" },
+          "turn_index": { "type": ["integer", "null"] }
+        }
+      }
     }
   }
-},
+}
