@@ -2,30 +2,37 @@
   const CIAT = window.CIAT || (window.CIAT = {});
   const U = CIAT.utils;
 
-  const POSTHOG_KEY = "phc_uA5UJyhYGzwXyuUsvtnpJfVLMhRFm4jiStGhq5UesWGJ";
-  const POSTHOG_HOST = "https://us.i.posthog.com";
+  const GA_MEASUREMENT_ID = "G-9NWM3Z7126";
 
-  function loadPosthog() {
-    if (CIAT.state.posthogLoaded || window.posthog) return;
-    CIAT.state.posthogLoaded = true;
+  function loadGA4() {
+    if (!GA_MEASUREMENT_ID) return;
+    if (CIAT.state.gaLoaded || window.gtag) return;
+    CIAT.state.gaLoaded = true;
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() {
+      window.dataLayer.push(arguments);
+    };
+    window.gtag("js", new Date());
+    window.gtag("config", GA_MEASUREMENT_ID, {
+      anonymize_ip: true
+    });
+
     const s = document.createElement("script");
     s.async = true;
-    s.src = POSTHOG_HOST + "/static/array.js";
-    s.onload = () => {
-      if (window.posthog && typeof window.posthog.init === "function") {
-        window.posthog.init(POSTHOG_KEY, {
-          api_host: POSTHOG_HOST,
-          person_profiles: "identified_only"
-        });
-      }
-    };
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_MEASUREMENT_ID);
     document.head.appendChild(s);
   }
 
   function optOut() {
-    if (window.posthog && typeof window.posthog.opt_out_capturing === "function") {
-      try { window.posthog.opt_out_capturing(); } catch (e) {}
-    }
+    if (!GA_MEASUREMENT_ID) return;
+    window["ga-disable-" + GA_MEASUREMENT_ID] = true;
+  }
+
+  function enableTracking() {
+    if (!GA_MEASUREMENT_ID) return;
+    window["ga-disable-" + GA_MEASUREMENT_ID] = false;
+    loadGA4();
   }
 
   function setTelemetryEnabled(enabled) {
@@ -33,7 +40,7 @@
     if (S.settings.offline) enabled = false;
     S.settings.telemetry = !!enabled;
     CIAT.persistence.saveSettings();
-    if (enabled) loadPosthog();
+    if (enabled) enableTracking();
     else optOut();
   }
 
@@ -57,7 +64,8 @@
     if (cb) {
       if (S.settings.offline) S.settings.telemetry = false;
       cb.checked = !S.settings.offline && !!S.settings.telemetry;
-      if (cb.checked) loadPosthog();
+      if (cb.checked) enableTracking();
+      else optOut();
       cb.addEventListener("change", () => {
         if (S.settings.offline) {
           cb.checked = false;
