@@ -335,7 +335,7 @@
         <div>• All parsing, validation, review storage, and graph rendering run in this browser.</div>
         <div>• <b>Offline mode (default ON)</b> disables all network requests: no sample/schema/prompt fetch, no <code>?thread=</code>, no telemetry, no BYOK.</div>
         <div>• When online mode is enabled, the app may fetch only same-origin <code>sample-thread.json</code>, <code>schema.json</code>, <code>intake-prompt.md</code>, or a user-supplied <code>?thread=</code> URL.</div>
-        <div>• PostHog analytics is opt-in and sends page-view events only — never transcript, JSON, prompt, review, or API key data.</div>
+        <div>• Google Analytics (GA4) is opt-in and sends page-view events only — never transcript, JSON, prompt, review, or API key data.</div>
         <div>• BYOK is separately gated; the API key is held in page memory only and sent only to the endpoint you enter.</div>
       </div>
 
@@ -345,7 +345,7 @@
       </label>
       <label class="checkbox-row">
         <input type="checkbox" id="telemetryToggle" />
-        <span>Enable anonymous page-view analytics (PostHog). Requires offline mode OFF.</span>
+        <span>Enable anonymous page-view analytics (GA4). Requires offline mode OFF.</span>
       </label>
       <div class="btn-row">
         <button type="button" onclick="clearAllLocalData()">Clear All Local Data</button>
