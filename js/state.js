@@ -21,7 +21,7 @@
     isPlaying: false,
     suppressClick: false,
     storageWarned: false,
-    posthogLoaded: false,
+    gaLoaded: false,
     visibleTurnSet: null,
     activeTab: "load"
   };
