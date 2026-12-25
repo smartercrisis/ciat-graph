@@ -5,6 +5,15 @@
 
   let playTimer = null;
 
+  function formatParseError(err, text) {
+    const msg = err && err.message ? err.message : "JSON parse error";
+    const m = /position (\d+)/i.exec(msg);
+    if (!m || typeof text !== "string") return msg;
+    const pos = Number(m[1]);
+    const snippet = text.slice(Math.max(0, pos - 40), pos + 40).replace(/\s+/g, " ");
+    return `${msg} (near: ${snippet})`;
+  }
+
   function showTab(name) {
     S.activeTab = name;
     ["load", "review", "report"].forEach(t => {
@@ -97,11 +106,13 @@
 
   function handleRender() {
     setErr("");
+    const input = document.getElementById("jsonInput");
+    const text = input ? input.value : "";
     try {
-      const raw = CIAT.model.parseLoose(document.getElementById("jsonInput").value);
+      const raw = CIAT.model.parseLoose(text);
       renderRawObject(raw, "Rendered OK");
     } catch (e) {
-      setErr(e.message);
+      setErr(formatParseError(e, text));
       setStatus("Error");
     }
   }
@@ -249,7 +260,7 @@
       const raw = CIAT.model.parseLoose(text);
       renderRawObject(raw, label || "Loaded JSON");
     } catch (e) {
-      setErr(e.message);
+      setErr(formatParseError(e, text));
       setStatus("Error");
     }
   }
@@ -296,7 +307,7 @@
             const raw = JSON.parse(text);
             CIAT.exports.importReviewPack(raw);
           } catch (err) {
-            setErr("Review pack import failed: " + err.message);
+            setErr("Review pack import failed: " + formatParseError(err, text));
           }
         }).catch(err => setErr("Review pack import failed: " + err.message));
         packInput.value = "";
