@@ -364,7 +364,7 @@
     out = out.replace(/,\s*([}\]])/g, "$1");
 
     const openBraces = (out.match(/\{/g) || []).length - (out.match(/\}/g) || []).length;
-    const openBrackets = (out.match(/\[/g) \vert{}\vert{} []).length - (out.match(/\]/g) || []).length;
+    const openBrackets = (out.match(/\[/g) || []).length - (out.match(/\]/g) || []).length;
     if (openBrackets > 0) out += "]".repeat(openBrackets);
     if (openBraces > 0) out += "}".repeat(openBraces);
 
@@ -379,9 +379,10 @@
     }
 
     s = s.replace(/^[\s\S]*?```(?:json)?\s*/i, m => (m.includes("```") ? "" : m)).replace(/\s*```[\s\S]*$/i, "").trim();
-    const a = s.indexOf("{"), b = s.lastIndexOf("}");
-    if (a === -1 || b === -1 || b <= a) throw new Error("No valid JSON object {...} found.");
-    const sliced = s.slice(a, b + 1);
+    const a = s.indexOf("{");
+    const closingBrace = s.lastIndexOf("}");
+    if (a === -1) throw new Error("No valid JSON object {...} found.");
+    const sliced = s.slice(a, closingBrace > a ? closingBrace + 1 : undefined);
 
     try {
       return JSON.parse(sliced);
