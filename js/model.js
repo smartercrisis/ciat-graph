@@ -1,6 +1,16 @@
 (function () {
   const CIAT = window.CIAT || (window.CIAT = {});
-  const U = CIAT.utils;
+  const U = CIAT.utils || {
+    countWords(s) {
+      const t = String(s || "").trim();
+      return t ? t.split(/\s+/).length : 0;
+    },
+    clamp01(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return 0;
+      return n < 0 ? 0 : (n > 1 ? 1 : n);
+    }
+  };
 
   const DISPOSITIONS = ["pending", "confirmed", "false_positive", "needs_follow_up", "escalated", "resolved"];
   const SEVERITIES = ["", "low", "medium", "high", "critical"];
