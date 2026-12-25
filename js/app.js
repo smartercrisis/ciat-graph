@@ -83,19 +83,15 @@
   function renderRawObject(raw, sourceLabel = "Loaded") {
     setErr("");
     const val = CIAT.schema.validateGraph(raw);
-    if (val.errors.length) {
-      U.renderValidation(val.errors, val.warnings);
-      setErr("Import blocked — fix schema/reference errors below.");
-      setStatus("Validation failed");
-      return;
-    }
     const { data, warnings } = CIAT.model.normalizeData(raw);
+    const validationWarnings = val.errors.map(error => `${error} — rendering with fallback data.`);
+    const allWarnings = [...val.warnings, ...validationWarnings, ...warnings];
     S.selectedTurnIndex = null;
     S.currentData = data;
     const input = document.getElementById("jsonInput");
     if (input) input.value = JSON.stringify(data, null, 2);
-    U.renderValidation([], [...val.warnings, ...warnings]);
-    showWarnings([...val.warnings, ...warnings]);
+    U.renderValidation([], allWarnings);
+    showWarnings(allWarnings);
     stopPlayback();
     drawDashboard(data, { resetView: true });
     if (CIAT.inspector && CIAT.inspector.resetInspectorDefault) CIAT.inspector.resetInspectorDefault();
