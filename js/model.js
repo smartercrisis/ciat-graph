@@ -307,16 +307,21 @@
     return { data, warnings };
   }
 
-  function repairJsonText(text) {
+  function repairJsonText(text, forcedEscapes = new Set()) {
     let out = "";
     let inString = false;
     let escaped = false;
+    const stack = [];
+    const closingQuotes = [];
 
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
 
       if (!inString) {
         if (ch === '"') inString = true;
+        if (ch === "{" || ch === "[") stack.push(ch);
+        else if (ch === "}" && stack[stack.length - 1] === "{") stack.pop();
+        else if (ch === "]" && stack[stack.length - 1] === "[") stack.pop();
         out += ch;
         continue;
       }
@@ -348,7 +353,8 @@
         while (j < text.length && /\s/.test(text[j])) j++;
         const next = text[j];
         const closesString = next === ":" || next === "," || next === "}" || next === "]" || j === text.length;
-        if (closesString) {
+        if (closesString && !forcedEscapes.has(i)) {
+          closingQuotes.push({ outputIndex: out.length, sourceIndex: i });
           inString = false;
           out += ch;
         } else {
@@ -361,13 +367,41 @@
     }
 
     if (inString) out += '"';
-    out = out.replace(/,\s*([}\]])/g, "$1");
+    while (stack.length) {
+      out += stack.pop() === "{" ? "}" : "]";
+    }
+    return { text: out, closingQuotes };
+  }
 
-    const openBraces = (out.match(/\{/g) || []).length - (out.match(/\}/g) || []).length;
-    const openBrackets = (out.match(/\[/g) || []).length - (out.match(/\]/g) || []).length;
-    if (openBrackets > 0) out += "]".repeat(openBrackets);
-    if (openBraces > 0) out += "}".repeat(openBraces);
+  function attachParseWarnings(raw, warnings) {
+    Object.defineProperty(raw, "__ciatParseWarnings", {
+      value: warnings,
+      enumerable: false
+    });
+    return raw;
+  }
 
+  function stripTrailingCommas(text) {
+    let out = "";
+    let inString = false;
+    let escaped = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inString) {
+        out += ch;
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      if (ch === ",") {
+        let j = i + 1;
+        while (j < text.length && /\s/.test(text[j])) j++;
+        if (text[j] === "}" || text[j] === "]") continue;
+      }
+      out += ch;
+    }
     return out;
   }
 
@@ -386,13 +420,43 @@
 
     try {
       return JSON.parse(sliced);
-    } catch (e) {
-      const repaired = repairJsonText(sliced);
-      try {
-        return JSON.parse(repaired);
-      } catch (_) {
-        throw new Error("JSON parse failed: " + e.message);
+    } catch (_) {
+      const forcedEscapes = new Set();
+      let repaired;
+      for (let attempt = 0; attempt < 128; attempt++) {
+        const result = repairJsonText(sliced, forcedEscapes);
+        repaired = result.text;
+        try {
+          return attachParseWarnings(JSON.parse(repaired), [
+            "The JSON had formatting errors; the graph was recovered with automatic repairs."
+          ]);
+        } catch (e) {
+          try {
+            return attachParseWarnings(JSON.parse(stripTrailingCommas(repaired)), [
+              "The JSON had formatting errors; the graph was recovered with automatic repairs."
+            ]);
+          } catch (_) {}
+          const positionMatch = /position (\d+)/i.exec(e.message || "");
+          const errorPosition = positionMatch ? Number(positionMatch[1]) : repaired.length;
+          const ambiguousQuote = result.closingQuotes
+            .filter(quote => quote.outputIndex < errorPosition && !forcedEscapes.has(quote.sourceIndex))
+            .pop();
+          if (!ambiguousQuote) break;
+          forcedEscapes.add(ambiguousQuote.sourceIndex);
+        }
       }
+
+      const fallback = {
+        graph_metadata: { title: "Partially recovered JSON graph" },
+        summary_metrics: {},
+        turns: [],
+        inner_nodes: [],
+        chords: [],
+        outer_annotations: []
+      };
+      return attachParseWarnings(fallback, [
+        "The JSON could not be fully parsed. A partial graph was rendered; the original input remains available for editing."
+      ]);
     }
   }
 

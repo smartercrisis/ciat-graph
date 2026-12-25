@@ -85,18 +85,19 @@
     const val = CIAT.schema.validateGraph(raw);
     const { data, warnings } = CIAT.model.normalizeData(raw);
     const validationWarnings = val.errors.map(error => `${error} — rendering with fallback data.`);
-    const allWarnings = [...val.warnings, ...validationWarnings, ...warnings];
+    const parseWarnings = Array.isArray(raw.__ciatParseWarnings) ? raw.__ciatParseWarnings : [];
+    const allWarnings = [...parseWarnings, ...val.warnings, ...validationWarnings, ...warnings];
     S.selectedTurnIndex = null;
     S.currentData = data;
     const input = document.getElementById("jsonInput");
-    if (input) input.value = JSON.stringify(data, null, 2);
+    if (input && !parseWarnings.length) input.value = JSON.stringify(data, null, 2);
     U.renderValidation([], allWarnings);
     showWarnings(allWarnings);
     stopPlayback();
     drawDashboard(data, { resetView: true });
     if (CIAT.inspector && CIAT.inspector.resetInspectorDefault) CIAT.inspector.resetInspectorDefault();
     showTab("review");
-    setStatus(sourceLabel);
+    setStatus(parseWarnings.length ? "Rendered with recovery" : sourceLabel);
   }
   window.renderRawObject = renderRawObject;
 
