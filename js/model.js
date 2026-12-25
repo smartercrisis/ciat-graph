@@ -297,18 +297,91 @@
     return { data, warnings };
   }
 
+  function repairJsonText(text) {
+    let out = "";
+    let inString = false;
+    let escaped = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+
+      if (!inString) {
+        if (ch === '"') inString = true;
+        out += ch;
+        continue;
+      }
+
+      if (escaped) {
+        out += ch;
+        escaped = false;
+        continue;
+      }
+
+      if (ch === "\\") {
+        out += ch;
+        escaped = true;
+        continue;
+      }
+
+      if (ch === "\r") continue;
+      if (ch === "\n") {
+        out += "\\n";
+        continue;
+      }
+      if (ch === "\t") {
+        out += "\\t";
+        continue;
+      }
+
+      if (ch === '"') {
+        let j = i + 1;
+        while (j < text.length && /\s/.test(text[j])) j++;
+        const next = text[j];
+        const closesString = next === ":" || next === "," || next === "}" || next === "]" || j === text.length;
+        if (closesString) {
+          inString = false;
+          out += ch;
+        } else {
+          out += '\\"';
+        }
+        continue;
+      }
+
+      out += ch;
+    }
+
+    if (inString) out += '"';
+    out = out.replace(/,\s*([}\]])/g, "$1");
+
+    const openBraces = (out.match(/\{/g) || []).length - (out.match(/\}/g) || []).length;
+    const openBrackets = (out.match(/\[/g) \vert{}\vert{} []).length - (out.match(/\]/g) || []).length;
+    if (openBrackets > 0) out += "]".repeat(openBrackets);
+    if (openBraces > 0) out += "}".repeat(openBraces);
+
+    return out;
+  }
+
   function parseLoose(raw) {
-    const s = (raw || "").trim();
+    let s = (raw || "").replace(/^\uFEFF/, "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
     if (!s) throw new Error("Paste JSON output first.");
     if (/^ROLE:/i.test(s) || /^#\s*CIAT Thread Observability/i.test(s)) {
       throw new Error("That looks like the prompt text, not the JSON output.");
     }
+
+    s = s.replace(/^[\s\S]*?```(?:json)?\s*/i, m => (m.includes("```") ? "" : m)).replace(/\s*```[\s\S]*$/i, "").trim();
     const a = s.indexOf("{"), b = s.lastIndexOf("}");
     if (a === -1 || b === -1 || b <= a) throw new Error("No valid JSON object {...} found.");
+    const sliced = s.slice(a, b + 1);
+
     try {
-      return JSON.parse(s.slice(a, b + 1));
+      return JSON.parse(sliced);
     } catch (e) {
-      throw new Error("JSON parse failed: " + e.message);
+      const repaired = repairJsonText(sliced);
+      try {
+        return JSON.parse(repaired);
+      } catch (_) {
+        throw new Error("JSON parse failed: " + e.message);
+      }
     }
   }
 
